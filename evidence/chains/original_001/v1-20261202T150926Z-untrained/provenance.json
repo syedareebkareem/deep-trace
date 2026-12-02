@@ -1,0 +1,138 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "0b401a024b1c56fac254de7c6f145f63ac626f60",
+    "dirty": "yes",
+    "short": "0b401a024b1c"
+  },
+  "model_is_trained": false,
+  "model_label": "UNTRAINED (no checkpoint yet \u2014 P2.1 pending)",
+  "recorded_at_utc": "2026-12-02T15:09:43+00:00",
+  "result": {
+    "frame_scores": [
+      0.498483,
+      0.498483,
+      0.498476,
+      0.498479,
+      0.49848,
+      0.498477,
+      0.498477,
+      0.498476,
+      0.498478,
+      0.498477,
+      0.498473,
+      0.498472,
+      0.498478,
+      0.498472,
+      0.498473,
+      0.498478,
+      0.498481,
+      0.498472,
+      0.498473,
+      0.498478,
+      0.498473,
+      0.498472,
+      0.498474,
+      0.498472,
+      0.498472,
+      0.498481,
+      0.498476,
+      0.498471,
+      0.498475,
+      0.498474,
+      0.498472
+    ],
+    "method": "mean",
+    "n_frames_no_face": 0,
+    "n_frames_scored": 31,
+    "per_method": {
+      "mean": 0.498476,
+      "median": 0.498476,
+      "top_decile": 0.498482,
+      "topk": 0.498482
+    },
+    "suspicious_frames": [
+      {
+        "above_threshold": false,
+        "frame_index": 1,
+        "in_top_decile": true,
+        "reason": "top 10% of this video's frames",
+        "score": 0.49848344922065735
+      },
+      {
+        "above_threshold": false,
+        "frame_index": 0,
+        "in_top_decile": true,
+        "reason": "top 10% of this video's frames",
+        "score": 0.4984825849533081
+      },
+      {
+        "above_threshold": false,
+        "frame_index": 16,
+        "in_top_decile": true,
+        "reason": "top 10% of this video's frames",
+        "score": 0.4984811246395111
+      },
+      {
+        "above_threshold": false,
+        "frame_index": 25,
+        "in_top_decile": true,
+        "reason": "top 10% of this video's frames",
+        "score": 0.49848058819770813
+      }
+    ],
+    "thresholds": {
+      "high": 0.7,
+      "low": 0.4,
+      "provisional": true
+    },
+    "verdict": "Inconclusive",
+    "video_path": "data\\testkit\\original_001.mp4",
+    "video_score": 0.498476,
+    "warning": "MODEL IS NOT TRAINED \u2014 outputs are random and are NOT detections. Plumbing test only."
+  },
+  "stages": [
+    {
+      "note": "source video preserved untouched",
+      "phase": "P1.0",
+      "recorded_at_utc": "2026-12-02T15:09:26+00:00",
+      "stage": "00-original-video"
+    },
+    {
+      "note": "every Nth frame written as JPEG",
+      "phase": "P1.1",
+      "recorded_at_utc": "2026-12-02T15:09:29+00:00",
+      "stage": "01-sampled-frames"
+    },
+    {
+      "note": "YuNet detects face, 1.3x margin, 299x299",
+      "phase": "P1.2",
+      "recorded_at_utc": "2026-12-02T15:09:32+00:00",
+      "stage": "02-face-crops"
+    },
+    {
+      "note": "one P(fake) per face crop",
+      "phase": "P1.3",
+      "recorded_at_utc": "2026-12-02T15:09:42+00:00",
+      "stage": "03-model-scores"
+    },
+    {
+      "note": "aggregate frame scores -> three-tier verdict",
+      "phase": "P1.4",
+      "recorded_at_utc": "2026-12-02T15:09:42+00:00",
+      "stage": "04-video-verdict"
+    }
+  ],
+  "stem": "original_001",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  },
+  "version_dir": "v1-20261202T150926Z-untrained",
+  "video": "original_001.mp4",
+  "warning": "MODEL IS NOT TRAINED \u2014 outputs are random and are NOT detections. Plumbing test only."
+}

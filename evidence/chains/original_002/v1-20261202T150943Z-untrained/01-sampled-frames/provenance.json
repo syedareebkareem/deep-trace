@@ -1,0 +1,319 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "0b401a024b1c56fac254de7c6f145f63ac626f60",
+    "dirty": "yes",
+    "short": "0b401a024b1c"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-02T13:40:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\00-original-video\\original_002.mp4",
+      "sha256": "sha256:de1255946b86a3045d5747b38d69f56de1fa5d2eb5e2ec8276451888f41748c0",
+      "size_bytes": 2113585
+    }
+  ],
+  "note": "Kept every 15th frame -> 47 images. Video identity lives in the PARENT folder name, not the frame filename.",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-02T15:09:43+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000000.jpg",
+      "sha256": "sha256:c4d3c321fe2c74058e108a25f31f7890280f3714f4b6b70e58e2a7343d68a5eb",
+      "size_bytes": 172080
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:43+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000015.jpg",
+      "sha256": "sha256:0fc4b65bcdfe99f6a48ac2d52718d920414e496dc47df25cf0edcf9740aaf435",
+      "size_bytes": 177623
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:43+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000030.jpg",
+      "sha256": "sha256:3b3f27242cb84bad6c60e5de97315029d971d4e2a1d45d9e024491ce56c83268",
+      "size_bytes": 179636
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:43+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000045.jpg",
+      "sha256": "sha256:404570072760136924cef003919684de6a43311e18d70e16a18c45f480fc3c4c",
+      "size_bytes": 181698
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:43+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000060.jpg",
+      "sha256": "sha256:d3d0eed53a71b0f3a3c9c38ae0009b9d28b09fcb33a9fd9e0377f3acb45b3b16",
+      "size_bytes": 181241
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:43+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000075.jpg",
+      "sha256": "sha256:69a36be42bd2321a0f7b8fc4db358fa9d2b9aa14f12c0db7bdecc2927606af8c",
+      "size_bytes": 182846
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000090.jpg",
+      "sha256": "sha256:88099df65ec315f40df46a59123b2fe4c54f0b24e40da64f18b26155a582481e",
+      "size_bytes": 198093
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000105.jpg",
+      "sha256": "sha256:56344f696f1d23c3969eabc3c3bbbaa484c867a1b5a694a1e8e45f05b4a711bb",
+      "size_bytes": 199326
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000120.jpg",
+      "sha256": "sha256:2abe33145b980c6b509f67d7eb94c2345f5c0ee112849d075ff24114779bde05",
+      "size_bytes": 200066
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000135.jpg",
+      "sha256": "sha256:d62b0e2c7e5de06cab678053d4ab37806bbd2088bbca9d78490a799a5a6bea59",
+      "size_bytes": 199936
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000150.jpg",
+      "sha256": "sha256:2f3625362d17beb9d3624b87734226d31bdccaa57cdb9610eeb652dd6f6f53c4",
+      "size_bytes": 200176
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000165.jpg",
+      "sha256": "sha256:972b94db6e062bf6abd6283298eb1ffe3ada18fd95d7577632af2347eb69deb2",
+      "size_bytes": 201308
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000180.jpg",
+      "sha256": "sha256:a1c4732231bb24487f3dba0a06408aa20b75f0113fc2249f2495a21435300ca9",
+      "size_bytes": 199637
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000195.jpg",
+      "sha256": "sha256:56060bf8afd14c82dd72c375eea8638f0baf7d483ad6879f2f6c44de5cd0b778",
+      "size_bytes": 200630
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000210.jpg",
+      "sha256": "sha256:bafdda04a11cdf34c06c77d89560350a50c1b0a943f3ebbd8ec102bb7da01b2e",
+      "size_bytes": 201671
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000225.jpg",
+      "sha256": "sha256:4613736abb6585000ed41abac471d11b574c51a302ec8e065b89b359e7894293",
+      "size_bytes": 200548
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000240.jpg",
+      "sha256": "sha256:d337a5fc8b1df8d635dac9f7bb22dc5dedb31b928b0fe2f96f8986409c7cacbc",
+      "size_bytes": 200470
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:44+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000255.jpg",
+      "sha256": "sha256:f4ec13bc6c2ac5aad52ee0d8d99e0b28834844d7bfabc2539873c1117b54eb6a",
+      "size_bytes": 198154
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000270.jpg",
+      "sha256": "sha256:d3d3abb20109af0ea5418e5c8bd5e0df90909cf87f24a568d9e1f03a9e6f7a02",
+      "size_bytes": 199055
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000285.jpg",
+      "sha256": "sha256:617681fe6a61722564fd53dcd09600023d7964ba3bbe675d0b2e56823f494d58",
+      "size_bytes": 200254
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000300.jpg",
+      "sha256": "sha256:7abd88819860d7719ec0392ea96a54a97b1308a43f99e907934b1a3acea9d373",
+      "size_bytes": 199623
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000315.jpg",
+      "sha256": "sha256:719f25266d90cbbe58f6fcb728ab647a7145a0ec3e48dbfa9961e5eb30e6dd12",
+      "size_bytes": 199932
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000330.jpg",
+      "sha256": "sha256:d8b890e708fe6cbf83d2d982253f48ab131220e0c485dff6c6183a456ba67cc1",
+      "size_bytes": 200673
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000345.jpg",
+      "sha256": "sha256:ac5ca9972d83f31fed741fd09d87cf0fe6f70813339014a03b022e60a38417e0",
+      "size_bytes": 201021
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000360.jpg",
+      "sha256": "sha256:705a7422ad4a19b15935264a0a1445f8680d3285db12718ff72362c12360005d",
+      "size_bytes": 201575
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000375.jpg",
+      "sha256": "sha256:3b4168174563f2ad031485679026ec08a8fb5b410c4202975fc6fd0c1770efa4",
+      "size_bytes": 201751
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000390.jpg",
+      "sha256": "sha256:203f845ced03ef5342ab9c580656644508494650a585c60be27493ee4963a599",
+      "size_bytes": 200926
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000405.jpg",
+      "sha256": "sha256:a1e46f03011a461c72d899142763e22470feb2443acf5b0c1549007e457f8925",
+      "size_bytes": 199110
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000420.jpg",
+      "sha256": "sha256:38abb49d8c1759fd7a882fcfe8755bc9a345a63ba807a0a82876b54e7622f61b",
+      "size_bytes": 200173
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:45+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000435.jpg",
+      "sha256": "sha256:03722dcf78ebe9b4aac25cd41dc2c56f5b0d9da4f81e7b60f7bb57ab8be9d4b3",
+      "size_bytes": 202367
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000450.jpg",
+      "sha256": "sha256:2cc7608adbfed30fa8be9db3c9ffa3e018f2e77dfcc5839f7e97a249f9ccbc8b",
+      "size_bytes": 198671
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000465.jpg",
+      "sha256": "sha256:d1fea4b78d65827f8101f39e6529fe44236911eebc60a1fce836bfc0c9829c1a",
+      "size_bytes": 199539
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000480.jpg",
+      "sha256": "sha256:8edb6ef41938c9b4d2c6ad99a960b77d5ea1029f5a7bd6b93c1741c50b98b4e0",
+      "size_bytes": 197907
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000495.jpg",
+      "sha256": "sha256:c18a34dced6033f17415f9fcfd92d0be923f8b40d15a218526305fd8393902de",
+      "size_bytes": 200441
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000510.jpg",
+      "sha256": "sha256:524bf1917b1444a3d2d5b40efc700337fa9a4d01522c0ffe27f9995fe80989a6",
+      "size_bytes": 194670
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000525.jpg",
+      "sha256": "sha256:83495f512700513e0991d11db7a71b6de01944b374da0bf6cef147d2da3962bf",
+      "size_bytes": 195312
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000540.jpg",
+      "sha256": "sha256:f1bbf8db7cb35def9a75f10b60fb47bb6a7bb68a4bf19f571aa049e93e5fdb85",
+      "size_bytes": 201170
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000555.jpg",
+      "sha256": "sha256:0467c299a436e93b6a75e166ec6b2b536b4e76f4318069fc8f169f8106e24541",
+      "size_bytes": 196070
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000570.jpg",
+      "sha256": "sha256:e1b75814cab5db1e2ed72660ce9198370c9b7f5127a69d5b8eb1074d8291eaf4",
+      "size_bytes": 195948
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000585.jpg",
+      "sha256": "sha256:419b8607ecd4cb74c9c1a0d4ea28afe8581a2ca9990bec819528488ad0d299de",
+      "size_bytes": 196431
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:46+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000600.jpg",
+      "sha256": "sha256:d56cd44256c2a3d3403d176826ff90d926d1be6c6d18ff01d03f8cead6090e61",
+      "size_bytes": 197099
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:47+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000615.jpg",
+      "sha256": "sha256:b4b06b9e4d2dc85b6691f244122e39197e440058ca723596baf24927a328bb58",
+      "size_bytes": 197539
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:47+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000630.jpg",
+      "sha256": "sha256:0195f5729b0378bf4500d9836a72066435df1d9872b27d16a67413216d21f062",
+      "size_bytes": 197972
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:47+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000645.jpg",
+      "sha256": "sha256:f4af233d9eebac07523c9a9d3061f1f8e8f60138e8f897bd10a181b7a03d3d3f",
+      "size_bytes": 198367
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:47+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000660.jpg",
+      "sha256": "sha256:5ace7fac2a5a80462eff7775cc064b9a327405415709f844c20e135e712c3f6c",
+      "size_bytes": 197203
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:47+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000675.jpg",
+      "sha256": "sha256:60364fd5c8bfd30a42399b360823cdcbd6784ffc4cfe3eb2e4a17dc6376c01c9",
+      "size_bytes": 197851
+    },
+    {
+      "mtime_utc": "2026-12-02T15:09:47+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261202T150943Z-untrained\\01-sampled-frames\\frame_000690.jpg",
+      "sha256": "sha256:4407ad9a905db55fd4664f6a8682f1217b8d47c29dfdd0e82bf5083b3f9f6000",
+      "size_bytes": 196646
+    }
+  ],
+  "params": {
+    "image_format": "jpg",
+    "jpeg_quality": 95,
+    "n_frames": 47,
+    "sample_every": 15
+  },
+  "phase": "P1.1",
+  "recorded_at_utc": "2026-12-02T15:09:47+00:00",
+  "task": "1.1.2",
+  "title": "frame sampling",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

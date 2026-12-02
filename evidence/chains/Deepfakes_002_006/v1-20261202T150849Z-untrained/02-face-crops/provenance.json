@@ -1,0 +1,598 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "0b401a024b1c56fac254de7c6f145f63ac626f60",
+    "dirty": "yes",
+    "short": "0b401a024b1c"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-02T15:08:49+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000000.jpg",
+      "sha256": "sha256:3038569316336386c0b27a55560e60cb15b58f94cb753299c49c61ae176265a6",
+      "size_bytes": 171308
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:49+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000015.jpg",
+      "sha256": "sha256:60cf1b6b96be612bda742bd9b7d2b535c8e0f59c6c04a4f29540055058e3e692",
+      "size_bytes": 176538
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:49+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000030.jpg",
+      "sha256": "sha256:9aaf5a122fbe17f6238a35403d2c015196c12af99280764513de0d1fbb6ca672",
+      "size_bytes": 178665
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:49+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000045.jpg",
+      "sha256": "sha256:afddab208ce599851becc157f9ed32801bacd10f53f4bba7a2e92c5d7a7351e3",
+      "size_bytes": 180171
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:49+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000060.jpg",
+      "sha256": "sha256:b7b8103a1cbbef60b83ab83bbba7a6752b68c7797bb43ab70973f2f8e29f4828",
+      "size_bytes": 180086
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:49+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000075.jpg",
+      "sha256": "sha256:9949ea45767010a7a353f4a567ca8fee1b36bd4d7f6e3d6b30d96f67c9096c62",
+      "size_bytes": 181263
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000090.jpg",
+      "sha256": "sha256:ae75ea32f72cdd5411d932f888e4b93c22cc2814fbea11f0fe37c9e85e33596b",
+      "size_bytes": 196330
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000105.jpg",
+      "sha256": "sha256:0ba1c006f199c1906a8826e62a959bd19d32439b40c95e88b1f292c6eff2ea65",
+      "size_bytes": 197709
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000120.jpg",
+      "sha256": "sha256:d08bab75cc6df2df908476972c8d91958e40c9fd2c021bccb798a40b1bdefc1e",
+      "size_bytes": 198552
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000135.jpg",
+      "sha256": "sha256:c4edd2f07b8e30aaaa33defb4022b19848e3d01568f2ffd876ac4e35090d0862",
+      "size_bytes": 198713
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000150.jpg",
+      "sha256": "sha256:c5920fc2a5ee589e2defc6567fc5954aa221d7a5da839b148ff0ebdad4f9f512",
+      "size_bytes": 198244
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000165.jpg",
+      "sha256": "sha256:33ac427b4d3a95d04f8df63181de6408f46e65cbc66c361de5f5e9b5e0622223",
+      "size_bytes": 199671
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000180.jpg",
+      "sha256": "sha256:5ef75b7ce3f66395f54d6295e3b7f4e27d2a559f2e7bdb339479fa17f91c441a",
+      "size_bytes": 198676
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000195.jpg",
+      "sha256": "sha256:406c6dbe6c530a6af5e4b88319163c6da431c1b55dc004550de2ee832704db4e",
+      "size_bytes": 199051
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000210.jpg",
+      "sha256": "sha256:479ccce5dcd0046a2c14de11959e532c02dfd0183cf54b7ab941734c44859dc3",
+      "size_bytes": 199336
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000225.jpg",
+      "sha256": "sha256:a3f68128a3013612f1f6d0c37e373433fb8fe2a754cf7355156b2eccc4c58ac6",
+      "size_bytes": 198877
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:50+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000240.jpg",
+      "sha256": "sha256:9b9335daa2c3bd43ee22c4dfcee7e9731028738ec4e513148c1517e049d2446d",
+      "size_bytes": 199325
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000255.jpg",
+      "sha256": "sha256:e5c3433c4ae793d0d3beab6c61c596e593105ef50a56f8f1fbd6a27b89bbff7b",
+      "size_bytes": 196740
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000270.jpg",
+      "sha256": "sha256:d56e3f23bd32901cfaede306d729b06567e4095c7b3927075528e94f3af23e9c",
+      "size_bytes": 197759
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000285.jpg",
+      "sha256": "sha256:d2d93c3310e013f3f9109505f1df9945eb5d3b23805b9329b4a46306ea5d0090",
+      "size_bytes": 198589
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000300.jpg",
+      "sha256": "sha256:a16e8b17fcbc2130f22d41168ca0d3d05443fdeacb350ca33d0c287cdedce129",
+      "size_bytes": 197952
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000315.jpg",
+      "sha256": "sha256:a7edee5aadcaaf9b5cd7b2b9a8ee07fcd17334a24f30117017d8a857c2242167",
+      "size_bytes": 198829
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000330.jpg",
+      "sha256": "sha256:0e9e437c091bfdf86807ca15973a23c2ab5a10a0583873f53a3552f18eee33a8",
+      "size_bytes": 199470
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000345.jpg",
+      "sha256": "sha256:ea76a5e327e39f771a19c405fc60469abeb58c1272a1375b743bb143893922f7",
+      "size_bytes": 199685
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000360.jpg",
+      "sha256": "sha256:4d5224967210c5fa8b107884b6047756f50cbd853edd01fb28d8432841457474",
+      "size_bytes": 199667
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000375.jpg",
+      "sha256": "sha256:4266d214d31d4aeb65761543d2c817d8eda7b318ad02eef3044fe5b69c78ed73",
+      "size_bytes": 199695
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000390.jpg",
+      "sha256": "sha256:48984b3c0a7eef2d2841392a5e9de4fd8b40d0f9d64ef6449db9e2c9b281fc90",
+      "size_bytes": 200114
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:51+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000405.jpg",
+      "sha256": "sha256:cb8afd21ff3e981904d15ba8087ae448946449b43a23a973337068ebb5b6b600",
+      "size_bytes": 198074
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000420.jpg",
+      "sha256": "sha256:e51e291411b82bf16376f0a31accc4ff17f8fb99330a0b6f3af1c72deabdfbf2",
+      "size_bytes": 199056
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000435.jpg",
+      "sha256": "sha256:997e8aaef1fa8e25fd7311b6101b0e3cb7c46f323fc0633c5c863009616aadbb",
+      "size_bytes": 200060
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000450.jpg",
+      "sha256": "sha256:29a7d0561272565d8a9179b4b129d7362a9e359c7e06e87850976e60468283ca",
+      "size_bytes": 198333
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000465.jpg",
+      "sha256": "sha256:a6c48c21e676b27ce6173345ba126261e6ff1b5385d73e0a1eeec090c91c0992",
+      "size_bytes": 197558
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000480.jpg",
+      "sha256": "sha256:bbe85e61d0124ca631219d7e78049cb50be9a1217fd8c38337c19376a6a3712a",
+      "size_bytes": 196745
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000495.jpg",
+      "sha256": "sha256:aed4b08a9d6ad7ec3fcbf4c3223ea850a8752fe8581e97fc7ab039b911e596e6",
+      "size_bytes": 198099
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000510.jpg",
+      "sha256": "sha256:d17f68e766d23d56c4181d018625a535dd781513e5b2ab869137770c75355232",
+      "size_bytes": 193343
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000525.jpg",
+      "sha256": "sha256:090589af3405c29ca3e35ca11e2ac48e38476c9f38144be5ebd8f9050fc0ccb6",
+      "size_bytes": 193935
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000540.jpg",
+      "sha256": "sha256:5ab63ce610c062f95ee51edb2fb1759d6f3eca21376c30035fc7fa9db121814e",
+      "size_bytes": 199603
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:52+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000555.jpg",
+      "sha256": "sha256:79fcb9687d6a117dd0e7e625eb621c4fa7fb61f5b27df02990305f263b3ff2d7",
+      "size_bytes": 194716
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000570.jpg",
+      "sha256": "sha256:e0bb9cc863ed68bb6a5213a5b31f2230ca1284c59484d656ba3ec05dc4152ae6",
+      "size_bytes": 194612
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000585.jpg",
+      "sha256": "sha256:361c07d4796bde23c6d087a87be051378ec6db47e4f03a708a26a863adca3b14",
+      "size_bytes": 194795
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000600.jpg",
+      "sha256": "sha256:1534ce09eb42b0d187746d2b4e5862f99a0a6d21245f55f1252bb035e8674ddc",
+      "size_bytes": 195638
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000615.jpg",
+      "sha256": "sha256:1401ad60a430680fe44adec0ee8ff152af43e03122aeb67f134d364fb975294c",
+      "size_bytes": 196329
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000630.jpg",
+      "sha256": "sha256:63b49669f6ed1e662d6f63899913b44b2c013aa99ba888cd9cb24c5514113ee0",
+      "size_bytes": 197186
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000645.jpg",
+      "sha256": "sha256:7bdf79783ef7860d3241707373ff6c939f06703b5d04f38cf0012d57ca202cc2",
+      "size_bytes": 197091
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000660.jpg",
+      "sha256": "sha256:ff050903eb721f8812d36ea0f7a468700493a8200ccb37b273d0c4e016137761",
+      "size_bytes": 195886
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000675.jpg",
+      "sha256": "sha256:41a8ed160997f6ae5cc7906ca02b110e9fd5549f2384d51dd10791c0adf6231a",
+      "size_bytes": 196465
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:53+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\01-sampled-frames\\frame_000690.jpg",
+      "sha256": "sha256:d6b1031523a610c215ed26dd00d40a4b5ca801c32cf88557918aa9bf2c92b97f",
+      "size_bytes": 195587
+    }
+  ],
+  "note": "47/47 sampled frames yielded a face crop. Frames with no face are COUNTED, never silently dropped (P1.2 contract: with_face + without_face == total).",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0000.jpg",
+      "sha256": "sha256:ecb8b7159e77d82b57d1e7f60442222c08707c2b595709a79e9445b4b3a5ba80",
+      "size_bytes": 19368
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0001.jpg",
+      "sha256": "sha256:cfcd8b600b10436f2010d68a6a0efc5ec32a9968facc84079e685917b48d1352",
+      "size_bytes": 19603
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0002.jpg",
+      "sha256": "sha256:b12e60f759001d947394e6e1be40139a93641abccb8de89ae62156f917f7ccac",
+      "size_bytes": 19777
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0003.jpg",
+      "sha256": "sha256:da269c5ab865fc539daa48ca6d6bed70310ae74bfefc35c87b31802184c23dbd",
+      "size_bytes": 19315
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0004.jpg",
+      "sha256": "sha256:34e5ee7125fe2bfacc7554cee10a487b046ca078c7fb7f65fac6f31619ecf35e",
+      "size_bytes": 19895
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0005.jpg",
+      "sha256": "sha256:0732605c0dbd8257cce2a495c8a2fd5d94c6281f10d902b73378b225d8322e4f",
+      "size_bytes": 19429
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0006.jpg",
+      "sha256": "sha256:37624083d26cad6ad486b90098bffe6fd67863827433cd20a482f6d5631c88cd",
+      "size_bytes": 19666
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0007.jpg",
+      "sha256": "sha256:9a27b38104b6cec62ad1bc47336f4a3d342ce5ec860277c15726911cdcf9fc48",
+      "size_bytes": 20376
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0008.jpg",
+      "sha256": "sha256:29c680af651ed98f69bef1d0ebf20b3b492c253a4002a71070559a5e392b09fe",
+      "size_bytes": 20388
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0009.jpg",
+      "sha256": "sha256:bf75a8fd19d291bf380344e2352eb8c4c22c61e6d9ca14e9e04d4aed2d80e2cb",
+      "size_bytes": 19806
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:54+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0010.jpg",
+      "sha256": "sha256:ef4fed10f6fec57b490485cda98e428fa5b0b42537d8d76d7aa97f676e1eef0f",
+      "size_bytes": 19871
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0011.jpg",
+      "sha256": "sha256:8b58231d491088d55711673ad8cd719f98f810c2af82d703c780360904779a35",
+      "size_bytes": 19856
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0012.jpg",
+      "sha256": "sha256:2f22bd2012fd3dabb01ab5922b7a66d6133d8bfdf914abc9ed5a2233bdcf0511",
+      "size_bytes": 19532
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0013.jpg",
+      "sha256": "sha256:3738580105a47681f58a56dae4a7c166eb623f10efe2ca9db4d2d9d1025f3669",
+      "size_bytes": 19459
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0014.jpg",
+      "sha256": "sha256:f5f0a883acd91840b0091e0d0ca044ed1948ae0fda6ad5ec3c10a3a6e6d25581",
+      "size_bytes": 19013
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0015.jpg",
+      "sha256": "sha256:9fd8b93c58f3bea00e4e45cd54f982c3483cba6bb61bfdbb0a454621fe79f9a2",
+      "size_bytes": 19297
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0016.jpg",
+      "sha256": "sha256:42aa6739ea320b61cfde14645c13c17958cede0eb458d56db4760089b2454708",
+      "size_bytes": 20300
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0017.jpg",
+      "sha256": "sha256:d0bfb9bd39265e52978d50add7a2af236847bf72120a4292b790fe3bb389153c",
+      "size_bytes": 20239
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0018.jpg",
+      "sha256": "sha256:526ed2fdb264ae5b7d76ed70a57a159ab5d0666bfb2eaf3004a645ed6a55de87",
+      "size_bytes": 19663
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0019.jpg",
+      "sha256": "sha256:1c50100108d400a2228075e2a0b48ed6a050d597fab8c25d22fb51d1dd379560",
+      "size_bytes": 19752
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0020.jpg",
+      "sha256": "sha256:9a108f95a21740c10b1f02c8ffbca37dff34aadd2559e9abd63d334b70ed970b",
+      "size_bytes": 19065
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0021.jpg",
+      "sha256": "sha256:c502f7a2e9ba65a4c712215cd16023ef5c988997662a741ed54de9e55c019827",
+      "size_bytes": 19207
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0022.jpg",
+      "sha256": "sha256:3165f15a7e32b1fa978eb154944e9616af574c146321e34d4135f781e3879e05",
+      "size_bytes": 19415
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0023.jpg",
+      "sha256": "sha256:03606a4db812af5fda15d22f013b8a5c9f50bddcfc5f22fdff3d15839cf68346",
+      "size_bytes": 19941
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0024.jpg",
+      "sha256": "sha256:aceebd639309f5c687c25a8c160d115e8da052456a89f9d774ea124a411d4ec5",
+      "size_bytes": 19085
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0025.jpg",
+      "sha256": "sha256:e0994a4cca6bc220017b0d54e99f84e1bdaddcb8daa9798afb15b6c68cad5ed9",
+      "size_bytes": 19137
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0026.jpg",
+      "sha256": "sha256:8ca899aa48a8445a30422b0df91673511f9cf44fc779dbc8344920e5dc2a4c83",
+      "size_bytes": 19697
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:55+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0027.jpg",
+      "sha256": "sha256:9f564aa7de71f307d64ce27d0a2f9b1bca2466b9894fbc09fa22be631bb237c7",
+      "size_bytes": 18803
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0028.jpg",
+      "sha256": "sha256:60ff51a9b52686057c6fadf97288298a4ac2f1afd947f728c8beef613ddbe4a2",
+      "size_bytes": 19171
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0029.jpg",
+      "sha256": "sha256:cede1e130172d72654cd79eefa0e90c93992915f1abaa5022d5332e7fc83543f",
+      "size_bytes": 19796
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0030.jpg",
+      "sha256": "sha256:d737b34a19268aaa921d53adcf1214165bd2bcf82d7d38e33b94aca6e9eacc93",
+      "size_bytes": 19586
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0031.jpg",
+      "sha256": "sha256:2e86d437ecea69630c6098d4946c9354099902c91a03fa6ce1b5105849e59ded",
+      "size_bytes": 19593
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0032.jpg",
+      "sha256": "sha256:2aaadb77f3391cd4143f282f020de4bae4851c4b236688ad1a309cd21ee11d65",
+      "size_bytes": 19967
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0033.jpg",
+      "sha256": "sha256:c9ef28306a754c69a59d7651547f4a20a32a91bfc94da497d421f2a8a5fd46da",
+      "size_bytes": 19564
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0034.jpg",
+      "sha256": "sha256:2d90dede5704aa74210cbfd7f9be2250eac8ee4478e47434c12894dcae0e5d99",
+      "size_bytes": 20211
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0035.jpg",
+      "sha256": "sha256:c68f23d68345d079805617c74db4e77e460826d35a4cb081be6c4464ade62f46",
+      "size_bytes": 19569
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0036.jpg",
+      "sha256": "sha256:204ae81fdf62136d3486f06977cfd59544b8e4cf287404441393f8c4bb357a23",
+      "size_bytes": 19487
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0037.jpg",
+      "sha256": "sha256:18484556ea8a5e08aed0f3bd31007b7e17d01fa1392b773d4d0b651ca98e9d75",
+      "size_bytes": 19113
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0038.jpg",
+      "sha256": "sha256:5c9162f7c9affe0dc671f99708ce3754ae4b8862f19532256c8feaa92ea4c34c",
+      "size_bytes": 19288
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0039.jpg",
+      "sha256": "sha256:d6bc01fb3f5a2b2b732841f0247326281620943e65f29320f5ee850ca084f42e",
+      "size_bytes": 19360
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0040.jpg",
+      "sha256": "sha256:5f7cdb5cbcdf03d0cd718189e424f1d2ada0c7d6000b2a527b1402df58d3e4a4",
+      "size_bytes": 19352
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:56+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0041.jpg",
+      "sha256": "sha256:28754cb612704639fe42b7103ac1eed2fb5b2aa272f4af3f7a104f00a3ae4239",
+      "size_bytes": 18924
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:57+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0042.jpg",
+      "sha256": "sha256:db1f0366b023111b6151f2fbbe0c7eceb952ff01b5ef36580628cc25d175f5c9",
+      "size_bytes": 19747
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:57+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0043.jpg",
+      "sha256": "sha256:30e40faeb398ddf5d61fbca9147dc3676f23e652796fa2be365ed78fd65843e3",
+      "size_bytes": 19353
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:57+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0044.jpg",
+      "sha256": "sha256:c7acc7898657c784af483159e25c7b1c56ea07eabfb9a8fdf5e38947ec18d542",
+      "size_bytes": 19560
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:57+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0045.jpg",
+      "sha256": "sha256:c28bdeb0779a0e43ec1889dae078f73bc41479776c6488101e836b5cdd80eeaa",
+      "size_bytes": 19718
+    },
+    {
+      "mtime_utc": "2026-12-02T15:08:57+00:00",
+      "path": "evidence\\chains\\Deepfakes_002_006\\v1-20261202T150849Z-untrained\\02-face-crops\\crop_0046.jpg",
+      "sha256": "sha256:d0b99ee11195744a869b3982b53d9a98cdf010e766653a9be5813084e873ee5c",
+      "size_bytes": 19672
+    }
+  ],
+  "params": {
+    "detector": "YuNet (face_detection_yunet_2023mar.onnx)",
+    "frames_with_face": 47,
+    "frames_without_face": 0,
+    "margin": 1.3,
+    "mean_detector_confidence": 0.9472,
+    "output_size": 299,
+    "score_threshold": 0.6
+  },
+  "phase": "P1.2",
+  "recorded_at_utc": "2026-12-02T15:08:57+00:00",
+  "task": "1.2.1",
+  "title": "face detection + cropping",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "0b401a024b1c56fac254de7c6f145f63ac626f60",
+    "dirty": "yes",
+    "short": "0b401a024b1c"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-02T15:09:42+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261202T150926Z-untrained\\03-model-scores\\scores.json",
+      "sha256": "sha256:e610b4f77bf68437e1aca8c077c9cfe1cb929a02ae1c911274452af2dd562396",
+      "size_bytes": 3824
+    }
+  ],
+  "note": "verdict = 'Inconclusive' at score 0.4985. Thresholds PROVISIONAL (task 1.4.4 not run).",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-02T15:09:42+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261202T150926Z-untrained\\04-video-verdict\\verdict.json",
+      "sha256": "sha256:115fa0ef9ad58970fec49daca909ac8767173fcc468d73470fe3b084923a972e",
+      "size_bytes": 1784
+    }
+  ],
+  "params": {
+    "method": "mean",
+    "thresholds": {
+      "high": 0.7,
+      "low": 0.4,
+      "provisional": true
+    }
+  },
+  "phase": "P1.4",
+  "recorded_at_utc": "2026-12-02T15:09:42+00:00",
+  "task": "1.4.1",
+  "title": "video-level verdict",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

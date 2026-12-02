@@ -1,0 +1,15 @@
+﻿# DeepTrace — pytest output for phase P1.1
+# suite: tests\test_extract.py
+# run:  .venv\Scripts\python.exe -m pytest tests\test_extract.py -q
+# recorded: 2026-12-02 20:13:51
+
+....................                                                     [100%]
+20 passed in 24.65s
+python.exe : [mov,mp4,m4a,3gp,3g2,mj2 @ 000001b343df4ec0] error reading header
+At line:15 char:10
++   $out = & .venv\Scripts\python.exe -m pytest @files -q --no-header - ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([mov,mp4,m4a,3g... reading header:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+

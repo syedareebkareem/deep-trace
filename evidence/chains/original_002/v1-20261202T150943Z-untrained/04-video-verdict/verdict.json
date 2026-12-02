@@ -1,0 +1,106 @@
+{
+  "verdict": "Inconclusive",
+  "video_score": 0.498483,
+  "frame_scores": [
+    0.498484,
+    0.498483,
+    0.498484,
+    0.498482,
+    0.498481,
+    0.498481,
+    0.498481,
+    0.498481,
+    0.49848,
+    0.498483,
+    0.498483,
+    0.498484,
+    0.498483,
+    0.498484,
+    0.498482,
+    0.498483,
+    0.498485,
+    0.498483,
+    0.498483,
+    0.498483,
+    0.498482,
+    0.498483,
+    0.498482,
+    0.498481,
+    0.498481,
+    0.498483,
+    0.498482,
+    0.498483,
+    0.498483,
+    0.498483,
+    0.498483,
+    0.498483,
+    0.498484,
+    0.498483,
+    0.498483,
+    0.498483,
+    0.498483,
+    0.498484,
+    0.498484,
+    0.498483,
+    0.498484,
+    0.498483,
+    0.498482,
+    0.498482,
+    0.498481,
+    0.498481,
+    0.498481
+  ],
+  "suspicious_frames": [
+    {
+      "frame_index": 16,
+      "score": 0.49848464131355286,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 0,
+      "score": 0.49848446249961853,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 32,
+      "score": 0.49848446249961853,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 38,
+      "score": 0.4984841048717499,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 40,
+      "score": 0.49848395586013794,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    }
+  ],
+  "method": "mean",
+  "thresholds": {
+    "low": 0.4,
+    "high": 0.7,
+    "provisional": true
+  },
+  "n_frames_scored": 47,
+  "n_frames_no_face": 0,
+  "warning": "MODEL IS NOT TRAINED \u2014 outputs are random and are NOT detections. Plumbing test only.",
+  "per_method": {
+    "mean": 0.498483,
+    "median": 0.498483,
+    "topk": 0.498484,
+    "top_decile": 0.498484
+  },
+  "video_path": "data\\testkit\\original_002.mp4"
+}

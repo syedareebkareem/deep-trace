@@ -1,0 +1,72 @@
+{
+  "verdict": "Inconclusive",
+  "video_score": 0.498498,
+  "frame_scores": [
+    0.498498,
+    0.498498,
+    0.498499,
+    0.498498,
+    0.498498,
+    0.498497,
+    0.498497,
+    0.498498,
+    0.498496,
+    0.498499,
+    0.498499,
+    0.498499,
+    0.498498,
+    0.498499,
+    0.498497,
+    0.498499,
+    0.498498,
+    0.498497,
+    0.4985,
+    0.498495,
+    0.498496,
+    0.498499,
+    0.498499,
+    0.498499,
+    0.498501,
+    0.498498,
+    0.498498
+  ],
+  "suspicious_frames": [
+    {
+      "frame_index": 24,
+      "score": 0.49850091338157654,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 18,
+      "score": 0.49850016832351685,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 2,
+      "score": 0.4984992444515228,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    }
+  ],
+  "method": "mean",
+  "thresholds": {
+    "low": 0.4,
+    "high": 0.7,
+    "provisional": true
+  },
+  "n_frames_scored": 27,
+  "n_frames_no_face": 0,
+  "warning": "MODEL IS NOT TRAINED \u2014 outputs are random and are NOT detections. Plumbing test only.",
+  "per_method": {
+    "mean": 0.498498,
+    "median": 0.498498,
+    "topk": 0.4985,
+    "top_decile": 0.4985
+  },
+  "video_path": "data\\testkit\\Deepfakes_000_003.mp4"
+}

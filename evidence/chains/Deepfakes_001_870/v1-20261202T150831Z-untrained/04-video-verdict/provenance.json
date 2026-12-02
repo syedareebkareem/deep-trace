@@ -1,0 +1,45 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "0b401a024b1c56fac254de7c6f145f63ac626f60",
+    "dirty": "yes",
+    "short": "0b401a024b1c"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-02T15:08:48+00:00",
+      "path": "evidence\\chains\\Deepfakes_001_870\\v1-20261202T150831Z-untrained\\03-model-scores\\scores.json",
+      "sha256": "sha256:bb7d2bceaf9886a681814e469488c66b710e7432011ac278807383a0be8746aa",
+      "size_bytes": 3828
+    }
+  ],
+  "note": "verdict = 'Inconclusive' at score 0.4985. Thresholds PROVISIONAL (task 1.4.4 not run).",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-02T15:08:48+00:00",
+      "path": "evidence\\chains\\Deepfakes_001_870\\v1-20261202T150831Z-untrained\\04-video-verdict\\verdict.json",
+      "sha256": "sha256:f108460678b49fbe6c9d30d41b45e1edb08db5f7216c2bb6e77655c1890fd428",
+      "size_bytes": 1787
+    }
+  ],
+  "params": {
+    "method": "mean",
+    "thresholds": {
+      "high": 0.7,
+      "low": 0.4,
+      "provisional": true
+    }
+  },
+  "phase": "P1.4",
+  "recorded_at_utc": "2026-12-02T15:08:48+00:00",
+  "task": "1.4.1",
+  "title": "video-level verdict",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

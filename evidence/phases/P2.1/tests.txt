@@ -1,0 +1,10 @@
+﻿# DeepTrace — pytest output for phase P2.1
+# suite: tests\test_extract.py, tests\test_faces.py, tests\test_infer.py, tests\test_aggregate.py, tests\test_split.py
+# run:  .venv\Scripts\python.exe -m pytest tests\test_extract.py tests\test_faces.py tests\test_infer.py tests\test_aggregate.py tests\test_split.py -q
+# recorded: 2026-12-02 20:17:00
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+177 passed in 66.02s (0:01:06)
+

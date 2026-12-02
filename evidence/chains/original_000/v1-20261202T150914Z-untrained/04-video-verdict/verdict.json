@@ -1,0 +1,72 @@
+{
+  "verdict": "Inconclusive",
+  "video_score": 0.498499,
+  "frame_scores": [
+    0.498499,
+    0.498499,
+    0.4985,
+    0.4985,
+    0.498501,
+    0.498499,
+    0.498498,
+    0.498499,
+    0.498499,
+    0.498499,
+    0.4985,
+    0.498498,
+    0.498498,
+    0.4985,
+    0.498497,
+    0.498499,
+    0.4985,
+    0.498499,
+    0.498498,
+    0.4985,
+    0.498498,
+    0.4985,
+    0.498499,
+    0.4985,
+    0.498502,
+    0.4985,
+    0.4985
+  ],
+  "suspicious_frames": [
+    {
+      "frame_index": 24,
+      "score": 0.49850228428840637,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 4,
+      "score": 0.4985005557537079,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 3,
+      "score": 0.4985004961490631,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    }
+  ],
+  "method": "mean",
+  "thresholds": {
+    "low": 0.4,
+    "high": 0.7,
+    "provisional": true
+  },
+  "n_frames_scored": 27,
+  "n_frames_no_face": 0,
+  "warning": "MODEL IS NOT TRAINED \u2014 outputs are random and are NOT detections. Plumbing test only.",
+  "per_method": {
+    "mean": 0.498499,
+    "median": 0.498499,
+    "topk": 0.498501,
+    "top_decile": 0.498501
+  },
+  "video_path": "data\\testkit\\original_000.mp4"
+}
