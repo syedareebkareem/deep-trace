@@ -12,8 +12,12 @@ pytest>=8.0             # unit tests (T5: pytest green)
 # python-multipart>=0.0.9   # file uploads
 
 # --- P1.3 model inference ---
-# torch>=2.2            # (uncomment in P1.3) Xception inference
-# torchvision>=0.17
+# Local CPU install (smaller, no CUDA):  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.15             # Xception inference (Kaggle provides the GPU build)
+torchvision>=0.29
+timm>=1.0               # legacy_xception — the original Chollet 2017 arch
+kaggle>=1.7             # CLI for Kaggle GPU training (P2.1)
+six>=1.17               # kaggle CLI dependency
 
 # --- P1.7 reports ---
 # reportlab>=4.1        # (uncomment in P1.7) PDF generation
