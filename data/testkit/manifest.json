@@ -1,0 +1,75 @@
+{
+  "name": "DeepTrace test video kit",
+  "purpose": "Small, fixed set of real + fake videos used for development and regression testing (Plan task 1.1.4).",
+  "created": "2026-12-02",
+  "source": "FaceForensics++ c23 subset, obtained from the HuggingFace mirror 'gonnerthetooner/FaceForensics' while the official FF++ access form (task 1.0.2) is pending.",
+  "official_source_pending": "https://github.com/ondyari/FaceForensics",
+  "gitignored": true,
+  "note_on_structure": "In FF++ each fake video is a manipulation OF a specific real video, so pairs share identical resolution, frame count and duration. That is why original_000 and Deepfakes_000_003 match exactly.",
+  "videos": [
+    {
+      "file": "original_000.mp4",
+      "label": "real",
+      "method": "original",
+      "source_file": "original/000.mp4",
+      "resolution": "640x480",
+      "frames": 396,
+      "duration_sec": 15.84,
+      "codec": "h264"
+    },
+    {
+      "file": "original_001.mp4",
+      "label": "real",
+      "method": "original",
+      "source_file": "original/001.mp4",
+      "resolution": "1280x720",
+      "frames": 460,
+      "duration_sec": 18.40,
+      "codec": "h264"
+    },
+    {
+      "file": "original_002.mp4",
+      "label": "real",
+      "method": "original",
+      "source_file": "original/002.mp4",
+      "resolution": "1280x720",
+      "frames": 693,
+      "duration_sec": 23.10,
+      "codec": "h264"
+    },
+    {
+      "file": "Deepfakes_000_003.mp4",
+      "label": "fake",
+      "method": "Deepfakes",
+      "source_file": "Deepfakes/000_003.mp4",
+      "resolution": "640x480",
+      "frames": 396,
+      "duration_sec": 15.84,
+      "codec": "h264",
+      "manipulates": "original_000.mp4"
+    },
+    {
+      "file": "Deepfakes_001_870.mp4",
+      "label": "fake",
+      "method": "Deepfakes",
+      "source_file": "Deepfakes/001_870.mp4",
+      "resolution": "1280x720",
+      "frames": 460,
+      "duration_sec": 18.40,
+      "codec": "h264",
+      "manipulates": "original_001.mp4"
+    },
+    {
+      "file": "Deepfakes_002_006.mp4",
+      "label": "fake",
+      "method": "Deepfakes",
+      "source_file": "Deepfakes/002_006.mp4",
+      "resolution": "1280x720",
+      "frames": 693,
+      "duration_sec": 23.10,
+      "codec": "h264",
+      "manipulates": "original_002.mp4"
+    }
+  ],
+  "known_limitation": "All 3 fakes use the 'Deepfakes' method only. Plan task 1.1.4 also calls for self-recorded real videos; once the full 16.66 GB c23 zip finishes downloading we will add samples from Face2Face, FaceSwap, FaceShifter, NeuralTextures, DeepFakeDetection and DeepFakeDetection."
+}

@@ -1,0 +1,52 @@
+# ---- DeepTrace .gitignore ----
+
+# Datasets and videos are large and/or licensed — NEVER commit them.
+# We ignore data/* but keep the test-kit manifest, which documents the
+# fixture (plan task 1.1.4) and must be reviewable in the repo.
+data/*
+!data/testkit/
+data/testkit/*
+!data/testkit/manifest.json
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.m4v
+
+# Extracted frames (regenerable from videos)
+frames/
+**/frames_smoke/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# Model weights & training artifacts
+*.pt
+*.pth
+*.onnx
+*.ckpt
+runs/
+lightning_logs/
+wandb/
+
+# Databases & reports (user data)
+*.db
+*.sqlite3
+reports/*.pdf
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
