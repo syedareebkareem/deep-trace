@@ -28,7 +28,8 @@ __pycache__/
 venv/
 env/
 
-# Model weights & training artifacts
+# Model weights & training artifacts (downloaded, not committed — plan §repo layout)
+models/
 *.pt
 *.pth
 *.onnx

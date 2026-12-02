@@ -79,6 +79,25 @@ macOS/Linux equivalent: `source .venv/bin/activate` and `ffmpeg -version`.
 .venv\Scripts\python.exe -m pytest tests\ -v
 ```
 
+### Download model weights (needed for P1.2 face detection)
+
+Weights are **not** committed — fetch them with:
+
+```powershell
+# YuNet face detector (~227 KB)
+curl -L -o models\face_detection_yunet_2023mar.onnx `
+  https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
+```
+
+`FaceCropper()` raises a clear `FileNotFoundError` with this same command if the
+file is missing.
+
+### Generate the detection-rate table
+
+```powershell
+.venv\Scripts\python.exe scripts\detection_rate.py    # → docs/testing/detection-rate.md
+```
+
 ---
 
 ## Project layout
@@ -87,15 +106,24 @@ macOS/Linux equivalent: `source .venv/bin/activate` and `ffmpeg -version`.
 deep-trace/
 ├── plan.md                  ← master plan: 19 phases, gates, schedule, owners
 ├── extract_frames.py        ← P1.1 frame sampler (video → JPG frames)
+├── requirements.txt         ← runtime deps (phased: commented until needed)
 ├── tests/
-│   └── test_extract.py      ← P1.1 unit tests (sampling, errors, determinism)
+│   ├── test_extract.py      ← P1.1 unit tests (sampling, errors, determinism)
+│   └── test_faces.py        ← P1.2 unit tests (margin math, aspect, counters)
+├── backend/
+│   └── pipeline/
+│       └── faces.py         ← P1.2 YuNet detection, 1.3× margin crop, 299×299
+├── scripts/
+│   └── detection_rate.py    ← P1.2 generates the detection-rate table
 ├── docs/
 │   ├── primer-01.md         ← P1.0 learning primer: what AI/ML/DL/CV are
-│   └── lit/                 ← literature notes (P1.0 reading tasks)
+│   ├── primer-02-faces.md   ← P1.2 face detection primer (gate Q&A)
+│   ├── lit/                 ← literature notes (P1.0 reading tasks)
+│   └── testing/             ← detection-rate.md and other test records
 ├── data/
 │   ├── testkit/             ← 6 small real/fake videos (gitignored, manifest kept)
 │   └── datasets/            ← full datasets (gitignored)
-├── backend/                 ← FastAPI service + analysis pipeline (P1.5+)
+├── models/                  ← .onnx/.pt weights (gitignored, downloaded)
 ├── frontend/                ← React + Tailwind UI (P1.6+)
 └── reports/                 ← generated forensic PDFs (P1.7+)
 ```
