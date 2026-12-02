@@ -65,5 +65,12 @@ evidence/chains/*/v*/02-face-crops/*.png
 .DS_Store
 Thumbs.db
 
+# Kaggle credentials — NEVER commit these (they are secrets)
+.kaggle/
+kaggle.json
+access_token
+*.token
+*.kaggle*
+
 # Logs
 *.log
