@@ -1,0 +1,77 @@
+{
+  "files": {
+    "crops.zip": {
+      "bytes": 869302878,
+      "sha256": "sha256:0c2101a9cfa895a600cd28d9a18192c9a8cfd1db42da33fe96381bf391f9ec6b"
+    },
+    "dataset-metadata.json": {
+      "bytes": 949,
+      "sha256": "sha256:730b48df275d0a2305069a7bcd1ae6247e8944c384ea39db93fe800ef040b812"
+    },
+    "manifest.json": {
+      "bytes": 2184102,
+      "sha256": "sha256:7fac8c66d4d05e4ee141aebfbdebad94899e3971a8ed63d7833d41f2243778c0"
+    },
+    "train_subset_700x700.json": {
+      "bytes": 223889,
+      "sha256": "sha256:312601f10a7c77936670dec403d3c9ad23ff20d358f91b7e830387c945fa7963"
+    }
+  },
+  "git": {
+    "branch": "main",
+    "commit": "0e158d256921a9832bec609a45c939d137be20f0",
+    "dirty": "no",
+    "short": "0e158d256921"
+  },
+  "manifest_summary": {
+    "crops_per_split_label": {
+      "test": {
+        "fake": 3797,
+        "real": 3660
+      },
+      "train": {
+        "fake": 16736,
+        "real": 16772
+      },
+      "val": {
+        "fake": 3554,
+        "real": 3755
+      }
+    },
+    "crops_written": 48274,
+    "videos_failed": 0,
+    "videos_processed": 1400
+  },
+  "network_used": false,
+  "phase": "P2.1",
+  "stage_dir": "data\\training\\kaggle_upload",
+  "staged_at_utc": "2026-12-03T02:00:24+00:00",
+  "task": "2.1.4 (stage crops for Kaggle)",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  },
+  "zip": {
+    "bytes": 869302878,
+    "entries": 48274,
+    "per_split_label": {
+      "test": {
+        "fake": 3797,
+        "real": 3660
+      },
+      "train": {
+        "fake": 16736,
+        "real": 16772
+      },
+      "val": {
+        "fake": 3554,
+        "real": 3755
+      }
+    },
+    "reused_existing": false
+  }
+}
