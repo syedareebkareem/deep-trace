@@ -491,35 +491,158 @@ def dataset_absent(api, ref: str) -> tuple[bool, str]:
 
 
 def remote_files(api, ref: str) -> dict[str, int]:
-    """File name -> bytes as Kaggle reports them, across all pages."""
+    """File name -> bytes as Kaggle reports them, across all pages.
+
+    ~48,276 files at the server's hard cap of 200/page is ~242 requests,
+    which is well past the burst limit — we were already 429'd once during
+    the first upload. So: throttle, and back off exponentially rather than
+    give up. A listing that cannot be completed is not evidence of a bad
+    upload, but neither is a listing we only half-read.
+    """
+    from requests.exceptions import HTTPError
+
     files: dict[str, int] = {}
     token = None
+    page = 0
+    delay = 0.5
     while True:
-        resp = api.dataset_list_files(ref, page_token=token, page_size=100)
+        for attempt in range(6):
+            try:
+                resp = api.dataset_list_files(ref, page_token=token,
+                                              page_size=200)
+                break
+            except HTTPError as exc:
+                code = getattr(getattr(exc, "response", None),
+                               "status_code", None)
+                if code != 429 or attempt == 5:
+                    raise
+                wait = delay * (2 ** attempt)
+                print(f"    429 rate-limited, waiting {wait:.0f}s "
+                      f"(page {page + 1})")
+                time.sleep(wait)
+
         for f in (resp.dataset_files or []):
             files[f.name] = int(f.total_bytes or 0)
+        page += 1
+        if page % 50 == 0:
+            print(f"    ... {len(files):,} files listed")
         token = resp.next_page_token or None
         if not token:
             return files
+        time.sleep(delay)
 
 
-def compare_with_kaggle(local: dict[str, int],
+def zip_entries(zip_path: Path) -> dict[str, int]:
+    """arcname -> uncompressed bytes for every real entry in a zip."""
+    with zipfile.ZipFile(zip_path) as zf:
+        return {i.filename: i.file_size
+                for i in zf.infolist() if not i.is_dir()}
+
+
+def compare_with_kaggle(zip_path: Path,
+                        staged_files: dict[str, int],
                         remote: dict[str, int]) -> list[str]:
-    """Names and sizes must match. dataset-metadata.json is written into
-    the request by the API and never stored as a data file, so it is
-    expected locally and absent remotely."""
+    """Compare Kaggle's file list against what we staged.
+
+    Kaggle stores a dataset EXPANDED. We uploaded crops.zip holding
+    48,274 entries, and the file list came back as individual .jpg paths
+    under a folder named after the zip (crops/crops/test/...). So the zip
+    itself never appears remotely, and its entries carry a prefix we do
+    not control. Matching exact names would therefore fail forever.
+
+    So: match each zip entry by SUFFIX, but require the match to be
+    one-to-one — an entry with no match, or more than one, is a problem.
+    Sizes must agree too, so a truncated file cannot pass.
+
+    dataset-metadata.json is consumed by the API when it builds the
+    create request and is never stored as a data file, so it is expected
+    locally and absent remotely.
+    """
     problems: list[str] = []
-    expected_remote = {k: v for k, v in local.items()
-                       if k != "dataset-metadata.json"}
-    for name in sorted(set(expected_remote) | set(remote)):
+
+    # --- the sidecars that should survive as plain files -------------------- #
+    sidecars = {name: size for name, size in staged_files.items()
+                if name not in (zip_path.name, "dataset-metadata.json")}
+
+    entries = zip_entries(zip_path)
+
+    # index remote by basename: suffix matching over 48k x 48k is hopeless,
+    # but crop filenames are unique within a split+label, so the basename
+    # narrows every lookup to a handful of candidates.
+    by_base: dict[str, list[tuple[str, int]]] = {}
+    for name, size in remote.items():
+        by_base.setdefault(name.rsplit("/", 1)[-1], []).append((name, size))
+
+    # --- every sidecar must be present, byte for byte ---------------------- #
+    consumed: set[str] = set()
+    for name, size in sorted(sidecars.items()):
         if name not in remote:
             problems.append(f"{name}: uploaded but Kaggle does not list it")
-        elif name not in expected_remote:
-            problems.append(f"{name}: on Kaggle but never staged by us")
-        elif remote[name] != expected_remote[name]:
+        elif remote[name] != size:
             problems.append(
-                f"{name}: size differs — staged {expected_remote[name]:,}, "
+                f"{name}: size differs — staged {size:,}, "
                 f"Kaggle {remote[name]:,}")
+        else:
+            consumed.add(name)
+
+    # --- the zip itself, if Kaggle kept it as one file ---------------------- #
+    # Kaggle normally stores a dataset EXPANDED (observed live: the listing
+    # came back as individual .jpg paths, no crops.zip). But if it ever
+    # keeps the archive as a single file instead, that file IS the data and
+    # only its size needs checking — there is nothing to expand.
+    zip_kept = zip_path.name in remote
+    if zip_kept:
+        zsize = staged_files.get(zip_path.name)
+        if zsize is None:
+            problems.append(f"{zip_path.name}: on Kaggle but never staged "
+                            "by us")
+        elif remote[zip_path.name] != zsize:
+            problems.append(
+                f"{zip_path.name}: size differs — staged {zsize:,}, "
+                f"Kaggle {remote[zip_path.name]:,}")
+        else:
+            consumed.add(zip_path.name)
+
+    # --- every zip entry must be matched exactly once ---------------------- #
+    if zip_kept:
+        return problems
+
+    unmatched: list[str] = []
+    ambiguous: list[str] = []
+    wrong_size: list[str] = []
+    for arcname, size in entries.items():
+        base = arcname.rsplit("/", 1)[-1]
+        hits = [(n, s) for n, s in by_base.get(base, [])
+                if n == arcname or n.endswith("/" + arcname)]
+        if not hits:
+            unmatched.append(arcname)
+            continue
+        if len(hits) > 1:
+            ambiguous.append(f"{arcname} ({len(hits)} remote matches)")
+            continue
+        name, rsize = hits[0]
+        consumed.add(name)
+        if rsize != size:
+            wrong_size.append(
+                f"{arcname}: size differs — in zip {size:,}, "
+                f"Kaggle {rsize:,}")
+
+    problems += [f"{a}: in crops.zip but Kaggle does not list it"
+                 for a in sorted(unmatched)[:20]]
+    if len(unmatched) > 20:
+        problems.append(f"... and {len(unmatched) - 20} more missing entries")
+    problems += [f"{a}: matched more than once" for a in sorted(ambiguous)[:20]]
+    problems += wrong_size[:20]
+    if len(wrong_size) > 20:
+        problems.append(f"... and {len(wrong_size) - 20} more size mismatches")
+
+    # --- anything left over was never staged by us ------------------------- #
+    extra = sorted(set(remote) - consumed)
+    problems += [f"{n}: on Kaggle but never staged by us"
+                 for n in extra[:20]]
+    if len(extra) > 20:
+        problems.append(f"... and {len(extra) - 20} more unexpected files")
+
     return problems
 
 
@@ -584,9 +707,8 @@ def upload(dry_run: bool = False, api_factory=None) -> int:
     # --- gate 3: read it back and compare ----------------------------------- #
     print("  verifying against Kaggle's own file list ...")
     remote = remote_files(api, f"{OWNER}/{SLUG}")
-    vproblems = compare_with_kaggle(local, remote)
-    for name in sorted(remote):
-        print(f"    {name:<32} {remote[name]:>12,} bytes")
+    vproblems = compare_with_kaggle(STAGE_DIR / "crops.zip", local, remote)
+    print(f"    Kaggle lists {len(remote):,} files")
     if vproblems:
         print("\n  UPLOAD VERIFICATION FAILED:", file=sys.stderr)
         for p in vproblems:
@@ -596,9 +718,16 @@ def upload(dry_run: bool = False, api_factory=None) -> int:
               file=sys.stderr)
         return 1
 
-    print(f"\n  OK — {len(remote)} files match byte-for-byte")
+    print(f"\n  OK — every one of the "
+          f"{len(zip_entries(STAGE_DIR / 'crops.zip')):,} crop entries and "
+          f"all sidecars match byte-for-byte")
 
-    # --- evidence (success only: a failure must not block a retry) ---------- #
+    return write_upload_record(local, remote)
+
+
+def write_upload_record(local: dict[str, int],
+                        remote: dict[str, int]) -> int:
+    """Record a VERIFIED upload as evidence. Never overwrites."""
     if UPLOAD_EVIDENCE_PATH.exists():
         print(f"  evidence record already exists: "
               f"{relativise(UPLOAD_EVIDENCE_PATH, ROOT)} (left untouched)")
@@ -614,8 +743,11 @@ def upload(dry_run: bool = False, api_factory=None) -> int:
         "private": True,
         "staging_record": relativise(EVIDENCE_PATH, ROOT),
         "local_files": local,
-        "kaggle_files": remote,
-        "verification": "names and total_bytes match",
+        "kaggle_file_count": len(remote),
+        "kaggle_total_bytes": sum(remote.values()),
+        "verification": ("every crops.zip entry matched Kaggle by suffix, "
+                         "one-to-one, with matching total_bytes; sidecars "
+                         "matched by exact name and size"),
         "git": git_commit(),
         "tools": tool_versions(),
     }
@@ -626,6 +758,62 @@ def upload(dry_run: bool = False, api_factory=None) -> int:
     return 0
 
 
+def verify(api_factory=None) -> int:
+    """Read-only check that Kaggle holds exactly what we staged.
+
+    Separate from `upload` because the first upload attempt failed during
+    verification (the listing endpoint 403'd while the dataset was still
+    propagating) — the bytes had already left the machine, so retrying
+    `upload` was correctly refused. This re-runs only the check.
+    """
+    print("P2.1 — verifying the dataset already on Kaggle (read-only)")
+    print(f"  target : {OWNER}/{SLUG}")
+    print(f"  url    : {DATASET_URL}")
+
+    staged_record, problems = verify_staged()
+    if problems:
+        print("\n  REFUSING to verify:", file=sys.stderr)
+        for p in problems:
+            print(f"    - {p}", file=sys.stderr)
+        return 1
+    assert staged_record is not None
+    local = {name: meta["bytes"]
+             for name, meta in staged_record["files"].items()}
+    print(f"  staged : {len(local)} files, "
+          f"{sum(local.values()) / 1024 ** 2:.1f} MiB, hashes still match")
+
+    if api_factory is None:
+        api_factory = _real_api
+    api = api_factory()
+
+    absent, why = dataset_absent(api, f"{OWNER}/{SLUG}")
+    print(f"  exists : {why}")
+    if absent:
+        print("\n  REFUSING: the dataset is not there to verify.",
+              file=sys.stderr)
+        return 1
+
+    print("  listing: reading Kaggle's file list (all pages) ...")
+    remote = remote_files(api, f"{OWNER}/{SLUG}")
+    print(f"          {len(remote):,} files, "
+          f"{sum(remote.values()) / 1024 ** 2:.1f} MiB")
+
+    vproblems = compare_with_kaggle(STAGE_DIR / "crops.zip", local, remote)
+    if vproblems:
+        print("\n  VERIFICATION FAILED:", file=sys.stderr)
+        for p in vproblems:
+            print(f"    - {p}", file=sys.stderr)
+        print(f"    The dataset is at {DATASET_URL}. Nothing was changed "
+              f"by this check — inspect it before doing anything else.",
+              file=sys.stderr)
+        return 1
+
+    print(f"\n  OK — every one of the "
+          f"{len(zip_entries(STAGE_DIR / 'crops.zip')):,} crop entries and "
+          f"all sidecars match byte-for-byte")
+    return write_upload_record(local, remote)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Package training crops for Kaggle")
@@ -634,6 +822,8 @@ def main(argv: list[str] | None = None) -> int:
     up = sub.add_parser("upload", help="push the staged folder (network)")
     up.add_argument("--dry-run", action="store_true",
                     help="run every check, stop before the upload")
+    sub.add_parser("verify",
+                   help="read-only: check Kaggle matches the staged folder")
     args = ap.parse_args(argv)
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -642,6 +832,8 @@ def main(argv: list[str] | None = None) -> int:
         return stage()
     if args.command == "upload":
         return upload(dry_run=args.dry_run)
+    if args.command == "verify":
+        return verify()
     return 2
 
 

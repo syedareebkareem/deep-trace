@@ -1,0 +1,33 @@
+{
+  "dataset_ref": "syedareebkareem/deeptrace-crops",
+  "dataset_url": "https://www.kaggle.com/datasets/syedareebkareem/deeptrace-crops",
+  "git": {
+    "branch": "main",
+    "commit": "156762308e2a06d05c18b9f2f58703e0f413b3fe",
+    "dirty": "yes",
+    "short": "156762308e2a"
+  },
+  "kaggle_file_count": 48276,
+  "kaggle_total_bytes": 864450381,
+  "local_files": {
+    "crops.zip": 869302878,
+    "dataset-metadata.json": 949,
+    "manifest.json": 2184102,
+    "train_subset_700x700.json": 223889
+  },
+  "network_used": true,
+  "phase": "P2.1",
+  "private": true,
+  "staging_record": "evidence\\metrics\\kaggle_staging.json",
+  "task": "2.1.4 (upload crops to Kaggle)",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  },
+  "uploaded_at_utc": "2026-12-03T14:30:43+00:00",
+  "verification": "every crops.zip entry matched Kaggle by suffix, one-to-one, with matching total_bytes; sidecars matched by exact name and size"
+}

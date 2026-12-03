@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import sys
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -34,6 +35,14 @@ from requests.exceptions import HTTPError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import upload_crops  # noqa: E402
+
+# arcnames inside the fixture's crops.zip, mirroring the real one:
+# a top-level crops/ folder, then split/label/file.jpg
+ZIP_ENTRIES = {
+    "crops/train/real/a.jpg": b"r" * 10,
+    "crops/train/fake/b.jpg": b"f" * 20,
+    "crops/val/real/c.jpg": b"v" * 30,
+}
 
 
 # --------------------------------------------------------------------------- #
@@ -84,8 +93,11 @@ def staged(tmp_path, monkeypatch):
     """A staged folder + matching evidence record, as `stage` would leave."""
     stage_dir = tmp_path / "kaggle_upload"
     stage_dir.mkdir()
-    (stage_dir / "crops.zip").write_bytes(b"zip-bytes" * 100)
+    with zipfile.ZipFile(stage_dir / "crops.zip", "w") as zf:
+        for arcname, payload in ZIP_ENTRIES.items():
+            zf.writestr(arcname, payload)
     (stage_dir / "manifest.json").write_bytes(b"{}")
+    (stage_dir / "train_subset_700x700.json").write_bytes(b"[]")
     (stage_dir / "dataset-metadata.json").write_bytes(b"{}")
 
     from scripts.archive import sha256
@@ -110,13 +122,25 @@ def local_sizes(stage_dir: Path) -> dict[str, int]:
 def kaggle_sizes(stage_dir: Path) -> dict[str, int]:
     """What Kaggle actually lists back.
 
-    dataset-metadata.json is consumed by the API when building the create
-    request and is never stored as a data file (kaggle_api_extended.py
-    skips DATASET_METADATA_FILE in upload_files), so it must be absent
-    from the remote listing — exactly what compare_with_kaggle expects.
+    Two behaviours observed against the real API and reproduced here:
+
+      * dataset-metadata.json is consumed by the API when building the
+        create request and is never stored as a data file, so it is
+        absent remotely;
+      * Kaggle stores a dataset EXPANDED — we uploaded crops.zip and the
+        listing came back as individual .jpg paths under a folder named
+        after the zip (crops/crops/test/...). crops.zip itself never
+        appears. Verified against the live dataset: six entry sizes
+        matched our local zip byte-for-byte.
     """
-    return {n: b for n, b in local_sizes(stage_dir).items()
-            if n != "dataset-metadata.json"}
+    remote = {n: b for n, b in local_sizes(stage_dir).items()
+              if n not in ("dataset-metadata.json", "crops.zip")}
+    with zipfile.ZipFile(stage_dir / "crops.zip") as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            remote[f"crops/{info.filename}"] = info.file_size
+    return remote
 
 
 # --------------------------------------------------------------------------- #
@@ -204,35 +228,94 @@ class TestDatasetAbsence:
 # gate 3 — read the upload back and compare
 # --------------------------------------------------------------------------- #
 class TestCompareWithKaggle:
-    def test_matching_sets_pass(self):
-        local = {"crops.zip": 100, "manifest.json": 5,
-                 "dataset-metadata.json": 9}
-        remote = {"crops.zip": 100, "manifest.json": 5}
-        assert upload_crops.compare_with_kaggle(local, remote) == []
+    """compare_with_kaggle(zip_path, staged_files, remote).
 
-    def test_metadata_file_is_allowed_to_be_absent_remotely(self):
-        """The Kaggle API writes dataset-metadata.json into the request
-        and never stores it as a data file."""
-        local = {"dataset-metadata.json": 9}
-        assert upload_crops.compare_with_kaggle(local, {}) == []
+    The subtlety this exists to encode: Kaggle EXPANDS an uploaded zip,
+    so crops.zip is absent remotely and its entries appear under a prefix
+    we do not control. Exact-name matching would fail forever; suffix
+    matching must still be one-to-one so nothing is dropped or doubled.
+    """
 
-    def test_missing_remote_file_is_caught(self):
-        local = {"crops.zip": 100, "manifest.json": 5}
-        remote = {"crops.zip": 100}
-        problems = upload_crops.compare_with_kaggle(local, remote)
-        assert any("manifest.json" in p for p in problems)
+    def _call(self, staged, remote):
+        files = local_sizes(staged)
+        return upload_crops.compare_with_kaggle(staged / "crops.zip",
+                                                files, remote)
 
-    def test_size_mismatch_is_caught(self):
-        local = {"crops.zip": 100}
-        remote = {"crops.zip": 99}
-        problems = upload_crops.compare_with_kaggle(local, remote)
-        assert any("size differs" in p for p in problems)
+    def test_expanded_zip_with_prefix_passes(self, staged):
+        """The layout actually observed on Kaggle: no crops.zip, entries
+        under crops/<arcname>."""
+        assert self._call(staged, kaggle_sizes(staged)) == []
 
-    def test_unexpected_remote_file_is_caught(self):
-        local = {"crops.zip": 100}
-        remote = {"crops.zip": 100, "evil.csv": 3}
-        problems = upload_crops.compare_with_kaggle(local, remote)
-        assert any("evil.csv" in p for p in problems)
+    def test_zip_present_verbatim_also_passes(self, staged):
+        """Tolerate Kaggle changing its mind and keeping the zip as-is."""
+        remote = local_sizes(staged)
+        remote.pop("dataset-metadata.json")
+        assert self._call(staged, remote) == []
+
+    def test_metadata_file_is_allowed_to_be_absent_remotely(self, tmp_path):
+        """dataset-metadata.json is consumed by the API when building the
+        create request and never stored as a data file."""
+        zip_path = tmp_path / "empty.zip"
+        with zipfile.ZipFile(zip_path, "w"):
+            pass
+        staged_files = {"dataset-metadata.json": 9}
+        assert upload_crops.compare_with_kaggle(zip_path, staged_files,
+                                                {}) == []
+
+    def test_missing_sidecar_is_caught(self, staged):
+        remote = kaggle_sizes(staged)
+        del remote["manifest.json"]
+        problems = self._call(staged, remote)
+        assert any("manifest.json" in p for p in problems), problems
+
+    def test_sidecar_size_mismatch_is_caught(self, staged):
+        remote = kaggle_sizes(staged)
+        remote["manifest.json"] += 1
+        problems = self._call(staged, remote)
+        assert any("manifest.json" in p and "size differs" in p
+                   for p in problems), problems
+
+    def test_missing_zip_entry_is_caught(self, staged):
+        """A crop that did not survive the upload."""
+        remote = kaggle_sizes(staged)
+        del remote["crops/crops/train/fake/b.jpg"]
+        problems = self._call(staged, remote)
+        assert any("b.jpg" in p and "does not list" in p
+                   for p in problems), problems
+
+    def test_zip_entry_size_mismatch_is_caught(self, staged):
+        """A truncated crop must not pass on name alone."""
+        remote = kaggle_sizes(staged)
+        remote["crops/crops/val/real/c.jpg"] += 1
+        problems = self._call(staged, remote)
+        assert any("c.jpg" in p and "size differs" in p
+                   for p in problems), problems
+
+    def test_unexpected_remote_file_is_caught(self, staged):
+        remote = kaggle_sizes(staged)
+        remote["evil.csv"] = 3
+        problems = self._call(staged, remote)
+        assert any("evil.csv" in p for p in problems), problems
+
+    def test_duplicate_suffix_is_caught(self, staged):
+        """Two remote paths ending in the same arcname: an ambiguous match
+        must be reported, not silently resolved to the first one."""
+        remote = kaggle_sizes(staged)
+        remote["other/crops/train/fake/b.jpg"] = remote[
+            "crops/crops/train/fake/b.jpg"]
+        problems = self._call(staged, remote)
+        assert any("matched more than once" in p
+                   for p in problems), problems
+
+    def test_reports_at_most_twenty_of_each_problem(self, staged):
+        """48,274 failures must not produce 48,274 lines of output."""
+        remote = kaggle_sizes(staged)
+        for i in range(60):
+            remote[f"junk/{i}.jpg"] = 1
+        problems = self._call(staged, remote)
+        extras = [p for p in problems if "never staged by us" in p]
+        assert len(extras) == 20, len(extras)
+        assert any("and 40 more unexpected files" in p for p in problems)
 
 
 # --------------------------------------------------------------------------- #
@@ -286,7 +369,8 @@ class TestUploadCommand:
         rec = json.loads(upload_crops.UPLOAD_EVIDENCE_PATH.read_text("utf-8"))
         assert rec["private"] is True
         assert rec["dataset_ref"] == "syedareebkareem/deeptrace-crops"
-        assert rec["verification"] == "names and total_bytes match"
+        assert "one-to-one" in rec["verification"]
+        assert rec["kaggle_file_count"] == len(kaggle_sizes(staged))
 
     def test_create_requested_public_is_refused(self, staged):
         """A regression guard: if `public=False` ever becomes True, this
