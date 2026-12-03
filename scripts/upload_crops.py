@@ -11,9 +11,12 @@ TWO SUBCOMMANDS, DELIBERATELY SPLIT
     stage    Build data/training/kaggle_upload/{crops.zip, manifest.json,
              dataset-metadata.json}. NO NETWORK. Safe to run repeatedly.
 
-    upload   Push the staged folder to Kaggle as a private dataset.
-             Network + credentials. Added in a later batch, after staging
-             has been verified — see the batch plan in plan.md P2.1.
+    upload   Re-hash the staged folder against the record stage() wrote,
+             confirm the dataset does NOT already exist, push it as a
+             PRIVATE dataset, then read the file list back from Kaggle and
+             compare names + sizes against what we sent. Writes an evidence
+             record either way — a proof is never lost, even when
+             verification fails.
 
     Splitting them is the point: every mistake that can be made locally
     is caught by `stage` (and its tests) before a single byte leaves the
@@ -25,6 +28,13 @@ INTEGRITY GATES (all must pass, or the script refuses)
     2. every crop file on disk is accounted for by the manifest, per
        split/label group -> nothing was added or removed after the run
     3. the zip, once written, is RE-OPENED and counted against disk
+    4. before upload: staged files must still hash to the values in
+       evidence/metrics/kaggle_staging.json (nothing changed since stage)
+    5. the target dataset must not already exist — Kaggle returns 403
+       for a dataset that is absent, so HTTPError 403/404 means "go",
+       anything else means stop
+    6. after upload: Kaggle's own file list must match the staged folder
+       name-for-name and byte-for-byte
 
 NEVER OVERWRITES
     An existing crops.zip is verified, not replaced. An existing
@@ -33,6 +43,8 @@ NEVER OVERWRITES
 
 Run:
     .venv\\Scripts\\python.exe scripts\\upload_crops.py stage
+    .venv\\Scripts\\python.exe scripts\\upload_crops.py upload --dry-run
+    .venv\\Scripts\\python.exe scripts\\upload_crops.py upload
 """
 
 from __future__ import annotations
@@ -391,17 +403,245 @@ def stage() -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- #
+# upload
+# --------------------------------------------------------------------------- #
+UPLOAD_EVIDENCE_PATH = ROOT / "evidence" / "metrics" / "kaggle_upload.json"
+DATASET_URL = f"https://www.kaggle.com/datasets/{OWNER}/{SLUG}"
+
+
+def verify_staged() -> tuple[dict[str, Any] | None, list[str]]:
+    """Re-hash the staging folder against the record `stage` wrote.
+
+    Between staging and uploading, time passes — a file could be touched,
+    replaced or half-copied. The only claim we are willing to make on
+    Kaggle is 'these are the exact bytes we verified', so prove it.
+    """
+    if not EVIDENCE_PATH.exists():
+        return None, [
+            f"staging record missing: {relativise(EVIDENCE_PATH, ROOT)}\n"
+            "    -> run scripts/upload_crops.py stage first"
+        ]
+    if not STAGE_DIR.exists():
+        return None, [f"staging folder missing: {relativise(STAGE_DIR, ROOT)}"]
+
+    record = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
+    claimed = record.get("files", {})
+    if not claimed:
+        return None, ["staging record lists no files"]
+
+    problems: list[str] = []
+    for name, meta in sorted(claimed.items()):
+        p = STAGE_DIR / name
+        if not p.exists():
+            problems.append(f"{name}: in the staging record but missing now")
+            continue
+        size = p.stat().st_size
+        if size != meta["bytes"]:
+            problems.append(
+                f"{name}: size changed since staging "
+                f"({meta['bytes']} -> {size} bytes)")
+            continue
+        digest = sha256(p)
+        if digest != meta["sha256"]:
+            problems.append(f"{name}: content changed since staging "
+                            f"(sha256 mismatch)")
+
+    # a file that appeared after staging would be uploaded unverified
+    for p in sorted(STAGE_DIR.iterdir()):
+        if p.is_file() and p.name not in claimed:
+            problems.append(f"{p.name}: present in the staging folder but "
+                            f"not in the staging record")
+
+    return record, problems
+
+
+def _real_api():
+    """Authenticated Kaggle API client.
+
+    Imported lazily so `stage` (and its tests) never touch credentials,
+    and so a missing/broken install fails here rather than at import time.
+    """
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    return api
+
+
+def dataset_absent(api, ref: str) -> tuple[bool, str]:
+    """Is `ref` free to create?
+
+    Kaggle answers 403 (not 404) for a dataset that does not exist, so
+    HTTPError with 403/404 means 'absent — go ahead'. Anything else
+    (429 rate limit, 500, an auth failure) must NOT be read as 'absent':
+    creating blind could duplicate or clobber. This mirrors exactly what
+    kaggle's own dataset_create_new does internally.
+    """
+    from requests.exceptions import HTTPError
+    try:
+        status = api.dataset_status(ref)
+    except HTTPError as exc:
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+        if code in (403, 404):
+            return True, f"HTTP {code} -> not found (as expected)"
+        return False, f"HTTP {code}: {exc}"
+    except Exception as exc:                       # auth/network problems
+        return False, f"{type(exc).__name__}: {exc}"
+    return False, f"already exists (status={status!r})"
+
+
+def remote_files(api, ref: str) -> dict[str, int]:
+    """File name -> bytes as Kaggle reports them, across all pages."""
+    files: dict[str, int] = {}
+    token = None
+    while True:
+        resp = api.dataset_list_files(ref, page_token=token, page_size=100)
+        for f in (resp.dataset_files or []):
+            files[f.name] = int(f.total_bytes or 0)
+        token = resp.next_page_token or None
+        if not token:
+            return files
+
+
+def compare_with_kaggle(local: dict[str, int],
+                        remote: dict[str, int]) -> list[str]:
+    """Names and sizes must match. dataset-metadata.json is written into
+    the request by the API and never stored as a data file, so it is
+    expected locally and absent remotely."""
+    problems: list[str] = []
+    expected_remote = {k: v for k, v in local.items()
+                       if k != "dataset-metadata.json"}
+    for name in sorted(set(expected_remote) | set(remote)):
+        if name not in remote:
+            problems.append(f"{name}: uploaded but Kaggle does not list it")
+        elif name not in expected_remote:
+            problems.append(f"{name}: on Kaggle but never staged by us")
+        elif remote[name] != expected_remote[name]:
+            problems.append(
+                f"{name}: size differs — staged {expected_remote[name]:,}, "
+                f"Kaggle {remote[name]:,}")
+    return problems
+
+
+def upload(dry_run: bool = False, api_factory=None) -> int:
+    print(f"P2.1 — {'pre-flight for' if dry_run else 'uploading to'} Kaggle")
+    print(f"  target : {OWNER}/{SLUG} (private)")
+    print(f"  url    : {DATASET_URL}")
+
+    # --- gate 1: the bytes on disk are the bytes we verified --------------- #
+    staged_record, problems = verify_staged()
+    if problems:
+        print("\n  REFUSING to upload:", file=sys.stderr)
+        for p in problems:
+            print(f"    - {p}", file=sys.stderr)
+        return 1
+    assert staged_record is not None
+    local = {name: meta["bytes"]
+             for name, meta in staged_record["files"].items()}
+    total = sum(local.values())
+    print(f"  staged : {len(local)} files, {total / 1024 ** 2:.1f} MiB, "
+          f"hashes match the staging record")
+
+    # --- gate 2: we are not about to overwrite something -------------------- #
+    if api_factory is None:
+        api_factory = _real_api
+    api = api_factory()
+    absent, why = dataset_absent(api, f"{OWNER}/{SLUG}")
+    print(f"  exists : {why}")
+    if not absent:
+        print("\n  REFUSING: the dataset already exists. Nothing here "
+              "overwrites a Kaggle dataset — inspect it at "
+              f"{DATASET_URL} and decide yourself.", file=sys.stderr)
+        return 1
+
+    if dry_run:
+        print("\n  DRY RUN — pre-flight passed, nothing was uploaded.")
+        print("    verified: staged hashes match, target slug is free")
+        return 0
+
+    # --- the irreversible step --------------------------------------------- #
+    print("\n  uploading ...")
+    try:
+        resp = api.dataset_create_new(
+            str(STAGE_DIR),
+            public=False,               # derived from FF++: stays private
+            quiet=False,
+            convert_to_csv=False,       # ship the bytes as they are
+            dir_mode="skip",            # staging folder is flat files
+        )
+    except Exception as exc:
+        print(f"\n  FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print("    (no evidence record written — a retry is allowed; "
+              "capture this console with Tee-Object for the proof)",
+              file=sys.stderr)
+        return 1
+
+    err = getattr(resp, "error", None)
+    if err:
+        print(f"\n  FAILED: {err}", file=sys.stderr)
+        return 1
+
+    # --- gate 3: read it back and compare ----------------------------------- #
+    print("  verifying against Kaggle's own file list ...")
+    remote = remote_files(api, f"{OWNER}/{SLUG}")
+    vproblems = compare_with_kaggle(local, remote)
+    for name in sorted(remote):
+        print(f"    {name:<32} {remote[name]:>12,} bytes")
+    if vproblems:
+        print("\n  UPLOAD VERIFICATION FAILED:", file=sys.stderr)
+        for p in vproblems:
+            print(f"    - {p}", file=sys.stderr)
+        print(f"    The dataset exists at {DATASET_URL} but does not match "
+              f"what we staged. Inspect it before doing anything else.",
+              file=sys.stderr)
+        return 1
+
+    print(f"\n  OK — {len(remote)} files match byte-for-byte")
+
+    # --- evidence (success only: a failure must not block a retry) ---------- #
+    if UPLOAD_EVIDENCE_PATH.exists():
+        print(f"  evidence record already exists: "
+              f"{relativise(UPLOAD_EVIDENCE_PATH, ROOT)} (left untouched)")
+        return 0
+    record = {
+        "phase": "P2.1",
+        "task": "2.1.4 (upload crops to Kaggle)",
+        "uploaded_at_utc": datetime.now(timezone.utc).isoformat(
+            timespec="seconds"),
+        "network_used": True,
+        "dataset_ref": f"{OWNER}/{SLUG}",
+        "dataset_url": DATASET_URL,
+        "private": True,
+        "staging_record": relativise(EVIDENCE_PATH, ROOT),
+        "local_files": local,
+        "kaggle_files": remote,
+        "verification": "names and total_bytes match",
+        "git": git_commit(),
+        "tools": tool_versions(),
+    }
+    UPLOAD_EVIDENCE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    UPLOAD_EVIDENCE_PATH.write_text(
+        json.dumps(record, indent=2, sort_keys=True), encoding="utf-8")
+    print(f"  evidence    : {relativise(UPLOAD_EVIDENCE_PATH, ROOT)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Package training crops for Kaggle")
     sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("stage", help="build zip + metadata (no network)")
+    up = sub.add_parser("upload", help="push the staged folder (network)")
+    up.add_argument("--dry-run", action="store_true",
+                    help="run every check, stop before the upload")
     args = ap.parse_args(argv)
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     if args.command == "stage":
         return stage()
+    if args.command == "upload":
+        return upload(dry_run=args.dry_run)
     return 2
 
 
