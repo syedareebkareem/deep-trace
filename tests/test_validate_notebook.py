@@ -53,6 +53,80 @@ def _md(source: str) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# the training cell must actually select parameters
+# --------------------------------------------------------------------------- #
+class TestSetPhase:
+    """set_phase() decides which weights get trained.
+
+    It matched names starting with 'head', but timm's legacy_xception ends
+    in 'fc' — so phase 1 selected ZERO parameters. Locally that only showed
+    up as "optimizer got an empty parameter list" after the notebook was
+    already queued on a T4. Executing the notebook's own function against a
+    real model catches it here instead, on every commit, with no GPU.
+    """
+
+    @staticmethod
+    def _load_set_phase(model):
+        """Exec the notebook cell that defines set_phase, with a real model
+        already in scope so the cell's trailing `set_phase(model, 1)` runs
+        too — that call is precisely what failed on Kaggle."""
+        import torch.nn as nn
+
+        nb = json.loads(REAL_NOTEBOOK.read_text(encoding="utf-8"))
+        for i, c in enumerate(nb["cells"]):
+            src = "".join(c["source"])
+            if "def set_phase" in src:
+                ns: dict = {"model": model, "nn": nn}
+                exec(compile(src, f"<cell {i}>", "exec"), ns)
+                return ns["set_phase"]
+        raise AssertionError("notebook no longer defines set_phase")
+
+    @pytest.mark.skipif(not REAL_NOTEBOOK.exists(),
+                        reason="notebook not written yet")
+    def test_phase1_selects_the_head(self, capsys):
+        timm = pytest.importorskip("timm")
+        model = timm.create_model("legacy_xception", num_classes=2,
+                                  pretrained=False)
+        set_phase = self._load_set_phase(model)
+
+        set_phase(model, 1)
+        assert "phase 1" in capsys.readouterr().out
+
+        trainable = {n for n, p in model.named_parameters() if p.requires_grad}
+        assert trainable, "phase 1 selected no parameters"
+        # the head of legacy_xception is the final fc layer
+        assert "fc.weight" in trainable and "fc.bias" in trainable
+        # and nothing from the backbone
+        assert not any(n.startswith("block") for n in trainable)
+
+    @pytest.mark.skipif(not REAL_NOTEBOOK.exists(),
+                        reason="notebook not written yet")
+    def test_phase1_is_a_strict_subset_of_phase2(self):
+        timm = pytest.importorskip("timm")
+        model = timm.create_model("legacy_xception", num_classes=2,
+                                  pretrained=False)
+        set_phase = self._load_set_phase(model)
+
+        set_phase(model, 1)
+        p1 = {n for n, p in model.named_parameters() if p.requires_grad}
+        set_phase(model, 2)
+        p2 = {n for n, p in model.named_parameters() if p.requires_grad}
+
+        assert p1 < p2, "phase 1 should train strictly less than phase 2"
+        assert len(p2) == len(list(model.named_parameters()))
+
+    @pytest.mark.skipif(not REAL_NOTEBOOK.exists(),
+                        reason="notebook not written yet")
+    def test_unknown_phase_is_rejected(self):
+        timm = pytest.importorskip("timm")
+        model = timm.create_model("legacy_xception", num_classes=2,
+                                  pretrained=False)
+        set_phase = self._load_set_phase(model)
+        with pytest.raises(ValueError, match="unknown phase"):
+            set_phase(model, 99)
+
+
+# --------------------------------------------------------------------------- #
 # the real notebook
 # --------------------------------------------------------------------------- #
 class TestRealNotebook:
