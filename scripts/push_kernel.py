@@ -58,9 +58,13 @@ SLUGS = {
     "full": "deeptrace-xception-train",
     "smoke": "deeptrace-xception-smoke",
 }
+# Kaggle derives the kernel slug from the TITLE and warns when it does not
+# match `id` — our first push landed on deeptrace-xception-pipeline-smoke-
+# test instead of deeptrace-xception-smoke. So the title must slugify back
+# to the id: lowercase, drop punctuation, spaces become hyphens.
 TITLES = {
-    "full": "DeepTrace - train Xception on FF++ c23",
-    "smoke": "DeepTrace - Xception pipeline smoke test",
+    "full": "DeepTrace Xception Train",
+    "smoke": "DeepTrace Xception Smoke",
 }
 
 CODE_FILE = "train_xception.ipynb"
@@ -206,31 +210,61 @@ def push(variant: str, dry_run: bool = False) -> int:
         return 1
 
     ref = getattr(resp, "ref", None) or meta["id"]
-    print(f"  pushed: {ref}")
-    print(f"  watch: https://www.kaggle.com/code/{ref}")
+    # the API returns refs like "/code/owner/slug"; the URL already has
+    # /code/ in it, so a naive join produced .../code//code/owner/slug
+    clean = str(ref).lstrip("/").removeprefix("code/").strip("/")
+    print(f"  pushed: {clean}")
+    print(f"  watch: https://www.kaggle.com/code/{clean}")
+    print(f"  NOTE: the real ref is {clean} — Kaggle derives it from the "
+          f"title, not from kernel-metadata.json's id.")
     print("\n  NOTE: pushing RUNS the notebook. Poll with:\n"
-          f"    scripts/push_kernel.py status {ref}")
+          f"    scripts/push_kernel.py status {clean}")
     return 0
+
+
+def _state_of(state) -> str:
+    """Normalise kernels_status's answer.
+
+    The API returns a JSON *string* — '{"status": "RUNNING", ...}' — not a
+    plain state word, so comparing str(state) against "complete" would
+    never match and status would report 'still running' forever.
+    """
+    if isinstance(state, dict):
+        return str(state.get("status", "")).strip().lower()
+    text = str(state).strip()
+    if text.startswith("{"):
+        try:
+            return str(json.loads(text).get("status", "")).strip().lower()
+        except (json.JSONDecodeError, AttributeError):
+            pass
+    return text.lower()
 
 
 def status(ref: str) -> int:
     """Read-only: state + tail of the logs for a kernel we pushed."""
     api = _api()
-    state = api.kernels_status(ref)
-    print(f"{ref}: {state}")
+    raw = api.kernels_status(ref)
+    state = _state_of(raw)
+    print(f"{ref}: {state or raw}")
 
-    if str(state).lower() not in ("complete", "error", "cancelled"):
+    if state not in ("complete", "error", "cancelled"):
         print("(still running — not fetching logs yet)")
         return 0
 
     print("\n--- last 60 log lines ---")
+    # kernels_logs returns the whole log as ONE string; kernels_logs_stream
+    # yields dicts. Only the latter is an iterable of lines.
     try:
-        lines = list(api.kernels_logs(ref))
-    except TypeError:
-        lines = list(api.kernels_logs_stream(ref))
-    for line in lines[-60:]:
-        print(line if isinstance(line, str) else json.dumps(line))
-    return 0 if str(state).lower() == "complete" else 1
+        text = api.kernels_logs(ref)
+    except Exception:
+        chunks = api.kernels_logs_stream(ref)
+        text = "\n".join(c.get("log", str(c)) if isinstance(c, dict)
+                         else str(c) for c in chunks)
+    if not isinstance(text, str):
+        text = json.dumps(text, indent=2)
+    for line in text.splitlines()[-60:]:
+        print(line)
+    return 0 if state == "complete" else 1
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -74,6 +74,48 @@ class TestKernelMetadata:
         assert (push_kernel.kernel_metadata("full")["id"]
                 != push_kernel.kernel_metadata("smoke")["id"])
 
+    @pytest.mark.parametrize("variant", ["full", "smoke"])
+    def test_title_slugifies_to_the_id(self, variant):
+        """Kaggle derives the kernel slug from the TITLE and ignores our
+        id when they disagree — the first push landed on
+        deeptrace-xception-pipeline-smoke-test instead of the requested
+        deeptrace-xception-smoke. Pin the invariant that prevents it."""
+        import re
+
+        title = push_kernel.TITLES[variant]
+        derived = re.sub(r"-+", "-",
+                         re.sub(r"[^a-z0-9]+", "-", title.lower())).strip("-")
+        assert derived == push_kernel.SLUGS[variant], (
+            f"title {title!r} slugifies to {derived!r} but the id says "
+            f"{push_kernel.SLUGS[variant]!r}")
+
+
+# --------------------------------------------------------------------------- #
+# status — the API's answer is not a plain word
+# --------------------------------------------------------------------------- #
+class TestStateOf:
+    def test_json_string_is_parsed(self):
+        """kernels_status returns '{"status": "RUNNING", ...}' as a STRING.
+        Comparing it directly to 'complete' never matches, so a finished
+        kernel would be reported as still running forever."""
+        assert push_kernel._state_of('{"status": "RUNNING"}') == "running"
+
+    def test_complete_is_detected(self):
+        assert push_kernel._state_of('{"status": "COMPLETE"}') == "complete"
+
+    def test_dict_is_accepted(self):
+        assert push_kernel._state_of({"status": "ERROR"}) == "error"
+
+    def test_plain_word_still_works(self):
+        assert push_kernel._state_of("complete") == "complete"
+
+    def test_garbage_does_not_raise(self):
+        assert push_kernel._state_of("not json at all") == "not json at all"
+
+    @pytest.mark.parametrize("state", ["running", "queued", "pending"])
+    def test_incomplete_states_are_not_complete(self, state):
+        assert push_kernel._state_of(f'{{"status": "{state}"}}') != "complete"
+
 
 # --------------------------------------------------------------------------- #
 # assemble — the smoke/full split must not be able to drift
