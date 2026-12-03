@@ -1,0 +1,268 @@
+"""Push the training notebook to Kaggle as a GPU kernel.
+
+Same two-step shape as upload_crops.py, for the same reason: pushing a
+kernel RUNS it, and a GPU session costs quota we get back only next week.
+So every mistake that can be made locally is caught by `build` first.
+
+    build   Assemble data/training/kaggle_kernel/{<variant>/} with the
+            notebook + kernel-metadata.json, then re-run the notebook
+            validator over the ASSEMBLED copy. NO NETWORK.
+
+    push    Re-check the assembled folder, then kernels_push() it and
+            report status. Network + GPU quota.
+
+    status  Read-only: poll one kernel's state and print its logs.
+
+WHY A SMOKE VARIANT EXISTS
+    The canonical notebook trains for 5 + up to 20 epochs over 33k crops.
+    Batch B5 must prove the plumbing works (unpack -> dataset -> train ->
+    checkpoint -> honesty gate) before spending that. `--smoke` rewrites
+    exactly one line, SMOKE = True, in a COPY of the notebook — the
+    canonical file is never modified, so B6 pushes the real run from the
+    same single source of truth and the two can never drift apart.
+
+Run:
+    .venv\\Scripts\\python.exe scripts\\push_kernel.py build --smoke
+    .venv\\Scripts\\python.exe scripts\\push_kernel.py push --smoke --dry-run
+    .venv\\Scripts\\python.exe scripts\\push_kernel.py push --smoke
+    .venv\\Scripts\\python.exe scripts\\push_kernel.py status
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.archive import relativise  # noqa: E402
+NOTEBOOK = ROOT / "notebooks" / "train_xception.ipynb"
+BUILD_DIR = ROOT / "data" / "training" / "kaggle_kernel"
+VALIDATOR = ROOT / "scripts" / "validate_notebook.py"
+VENV_PY = ROOT / ".venv" / "Scripts" / "python.exe"
+
+# the exact line cell 2 defines; smoke mode flips it to a literal True
+SMOKE_LINE = 'SMOKE = os.environ.get("DEEPTRACE_SMOKE", "0") == "1"'
+SMOKE_LINE_FORCED = "SMOKE = True"
+
+# derived from FF++: the dataset stays private, and so does the kernel
+OWNER = "syedareebkareem"
+DATASET = "syedareebkareem/deeptrace-crops"
+SLUGS = {
+    "full": "deeptrace-xception-train",
+    "smoke": "deeptrace-xception-smoke",
+}
+TITLES = {
+    "full": "DeepTrace - train Xception on FF++ c23",
+    "smoke": "DeepTrace - Xception pipeline smoke test",
+}
+
+CODE_FILE = "train_xception.ipynb"
+
+
+def kernel_metadata(variant: str) -> dict:
+    """The kernel-metadata.json Kaggle's own template asks for.
+
+    enable_internet is NOT optional: cell 11 builds the model with
+    pretrained=True, so timm downloads the ImageNet weights from the Hugging
+    Face hub at run time. With internet off the first cell that matters
+    would fail.
+    """
+    return {
+        "id": f"{OWNER}/{SLUGS[variant]}",
+        "title": TITLES[variant],
+        "code_file": CODE_FILE,
+        "language": "python",
+        "kernel_type": "notebook",
+        "is_private": "true",
+        "enable_gpu": "true",
+        "enable_tpu": "false",
+        "enable_internet": "true",
+        "machine_shape": "",
+        "dataset_sources": [DATASET],
+        "competition_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+
+
+def assemble(variant: str) -> tuple[Path, list[str]]:
+    """Write the kernel folder. Returns (folder, notes). No network."""
+    notes: list[str] = []
+    if not NOTEBOOK.exists():
+        raise FileNotFoundError(f"missing notebook: {NOTEBOOK}")
+
+    src = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    sources = ["".join(c["source"]) for c in src["cells"]]
+
+    if variant == "smoke":
+        hits = sum(s.count(SMOKE_LINE) for s in sources)
+        if hits != 1:
+            raise AssertionError(
+                f"expected exactly 1 occurrence of the SMOKE line in the "
+                f"canonical notebook, found {hits}. The notebook changed "
+                f"shape - update SMOKE_LINE rather than guessing.")
+        for cell in src["cells"]:
+            text = "".join(cell["source"])
+            if SMOKE_LINE in text:
+                cell["source"] = text.replace(
+                    SMOKE_LINE, SMOKE_LINE_FORCED).splitlines(keepends=True)
+        notes.append("SMOKE forced True (copy only; canonical untouched)")
+    else:
+        if SMOKE_LINE_FORCED in "\n".join(sources):
+            raise AssertionError(
+                "canonical notebook has SMOKE forced True - it must stay "
+                "env-driven or the full run would train on 256 crops")
+        notes.append("SMOKE left env-driven (defaults to False)")
+
+    folder = BUILD_DIR / variant
+    # the folder is disposable build output; it is never evidence, and
+    # nothing in it is committed (data/ is gitignored)
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    (folder / CODE_FILE).write_text(
+        json.dumps(src, indent=1, ensure_ascii=False), encoding="utf-8")
+    (folder / "kernel-metadata.json").write_text(
+        json.dumps(kernel_metadata(variant), indent=2, sort_keys=True),
+        encoding="utf-8")
+    notes.append(f"wrote {relativise(folder, ROOT)}")
+    return folder, notes
+
+
+def validate(folder: Path) -> list[str]:
+    """Re-run the notebook validator over the ASSEMBLED copy."""
+    proc = subprocess.run([str(VENV_PY), str(VALIDATOR),
+                           str(folder / CODE_FILE)],
+                          capture_output=True, text=True, cwd=str(ROOT))
+    out = (proc.stdout or "") + (proc.stderr or "")
+    if proc.returncode != 0:
+        raise AssertionError(f"assembled notebook failed validation:\n{out}")
+    return [f"validator OK: {out.strip().splitlines()[0].strip()}"]
+
+
+def build(variant: str) -> int:
+    print(f"assembling Kaggle kernel — variant: {variant}")
+    folder, notes = assemble(variant)
+    for n in notes:
+        print(f"  {n}")
+    for n in validate(folder):
+        print(f"  {n}")
+
+    meta = json.loads((folder / "kernel-metadata.json").read_text("utf-8"))
+    print(f"\n  kernel     : {meta['id']}")
+    print(f"  title      : {meta['title']}")
+    print(f"  gpu        : {meta['enable_gpu']}   "
+          f"internet: {meta['enable_internet']}")
+    print(f"  data       : {', '.join(meta['dataset_sources'])}")
+    print(f"  private    : {meta['is_private']}")
+    print("\n  BUILD OK — nothing was pushed (no network, no GPU used)")
+    return 0
+
+
+def _api():
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    return api
+
+
+def push(variant: str, dry_run: bool = False) -> int:
+    folder = BUILD_DIR / variant
+    print(f"pushing Kaggle kernel — variant: {variant}"
+          f"{' (dry run)' if dry_run else ''}")
+
+    # re-validate immediately before the irreversible step: the folder may
+    # have been edited since `build`, and a push RUNS whatever is there
+    if not (folder / "kernel-metadata.json").exists():
+        print(f"\n  REFUSING: nothing assembled at "
+              f"{relativise(folder, ROOT)}\n"
+              f"    -> run: scripts/push_kernel.py build --{variant}",
+              file=sys.stderr)
+        return 1
+    for n in validate(folder):
+        print(f"  {n}")
+
+    meta = json.loads((folder / "kernel-metadata.json").read_text("utf-8"))
+    print(f"  kernel     : {meta['id']}")
+    print(f"  data       : {', '.join(meta['dataset_sources'])}")
+
+    if dry_run:
+        print("\n  DRY RUN — pre-flight passed, nothing was pushed.")
+        return 0
+
+    api = _api()
+    print("\n  pushing ...")
+    try:
+        resp = api.kernels_push(str(folder), acc="gpu")
+    except Exception as exc:
+        print(f"\n  FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+    ref = getattr(resp, "ref", None) or meta["id"]
+    print(f"  pushed: {ref}")
+    print(f"  watch: https://www.kaggle.com/code/{ref}")
+    print("\n  NOTE: pushing RUNS the notebook. Poll with:\n"
+          f"    scripts/push_kernel.py status {ref}")
+    return 0
+
+
+def status(ref: str) -> int:
+    """Read-only: state + tail of the logs for a kernel we pushed."""
+    api = _api()
+    state = api.kernels_status(ref)
+    print(f"{ref}: {state}")
+
+    if str(state).lower() not in ("complete", "error", "cancelled"):
+        print("(still running — not fetching logs yet)")
+        return 0
+
+    print("\n--- last 60 log lines ---")
+    try:
+        lines = list(api.kernels_logs(ref))
+    except TypeError:
+        lines = list(api.kernels_logs_stream(ref))
+    for line in lines[-60:]:
+        print(line if isinstance(line, str) else json.dumps(line))
+    return 0 if str(state).lower() == "complete" else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Push the training notebook "
+                                             "to Kaggle")
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    for name, help_ in (("build", "assemble + validate (no network)"),
+                        ("push", "push the assembled kernel (runs it)")):
+        p = sub.add_parser(name, help=help_)
+        p.add_argument("--smoke", action="store_true",
+                       help="pipeline smoke test (1 epoch, 256 crops)")
+        if name == "push":
+            p.add_argument("--dry-run", action="store_true",
+                           help="validate and print, do not push")
+
+    st = sub.add_parser("status", help="read-only: state + logs")
+    st.add_argument("ref", nargs="?",
+                    default=f"{OWNER}/{SLUGS['smoke']}")
+
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    variant = "smoke" if getattr(args, "smoke", False) else "full"
+    if args.command == "build":
+        return build(variant)
+    if args.command == "push":
+        return push(variant, dry_run=args.dry_run)
+    if args.command == "status":
+        return status(args.ref)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

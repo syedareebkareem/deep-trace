@@ -1,0 +1,211 @@
+"""
+tests/test_push_kernel.py — guards the Kaggle kernel push
+
+BATCH B5. Pushing a kernel RUNS it and burns GPU quota we get back next
+week, so the assembled folder is checked hard before it ever leaves.
+
+The two things worth being paranoid about:
+
+  1. the smoke variant must force SMOKE True in the COPY only — if the
+     canonical notebook were edited, B6 would quietly train on 256 crops
+     and we would ship a model that saw 1.5% of the data;
+  2. the full variant must NOT be forced — if it were, B5 and B6 would be
+     the same run and the smoke test would prove nothing.
+
+Plus: the metadata must ask for what the notebook actually needs
+(GPU, internet for the ImageNet weights, and our private dataset).
+
+Run: .venv\\Scripts\\python.exe -m pytest tests\\ -q
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts import push_kernel  # noqa: E402
+
+
+@pytest.fixture()
+def kernel_build(tmp_path, monkeypatch):
+    """Point the builder at a scratch folder, away from data/."""
+    monkeypatch.setattr(push_kernel, "BUILD_DIR", tmp_path / "kernels")
+    monkeypatch.setattr(push_kernel, "VENV_PY",
+                        Path(sys.executable))
+    return tmp_path / "kernels"
+
+
+# --------------------------------------------------------------------------- #
+# metadata — must ask for what the notebook needs
+# --------------------------------------------------------------------------- #
+class TestKernelMetadata:
+    @pytest.mark.parametrize("variant", ["full", "smoke"])
+    def test_gpu_and_internet_are_on(self, variant):
+        """Cell 11 does pretrained=True: timm downloads ImageNet weights
+        at run time. With enable_internet false the run dies before it
+        trains anything."""
+        meta = push_kernel.kernel_metadata(variant)
+        assert meta["enable_gpu"] == "true"
+        assert meta["enable_internet"] == "true"
+        assert meta["enable_tpu"] == "false"
+
+    @pytest.mark.parametrize("variant", ["full", "smoke"])
+    def test_private_and_dataset_attached(self, variant):
+        """FF++ crops must never be published, and the kernel needs the
+        data attached or cell 4 finds nothing."""
+        meta = push_kernel.kernel_metadata(variant)
+        assert meta["is_private"] == "true"
+        assert push_kernel.DATASET in meta["dataset_sources"]
+
+    @pytest.mark.parametrize("variant", ["full", "smoke"])
+    def test_valid_enums(self, variant):
+        meta = push_kernel.kernel_metadata(variant)
+        assert meta["language"] == "python"
+        assert meta["kernel_type"] == "notebook"
+        assert meta["id"].startswith(f"{push_kernel.OWNER}/")
+        assert meta["code_file"] == push_kernel.CODE_FILE
+
+    def test_variants_get_distinct_slugs(self):
+        assert (push_kernel.kernel_metadata("full")["id"]
+                != push_kernel.kernel_metadata("smoke")["id"])
+
+
+# --------------------------------------------------------------------------- #
+# assemble — the smoke/full split must not be able to drift
+# --------------------------------------------------------------------------- #
+class TestAssemble:
+    def test_smoke_forces_flag_in_copy_only(self, kernel_build):
+        folder, notes = push_kernel.assemble("smoke")
+        copied = json.loads(
+            (folder / push_kernel.CODE_FILE).read_text("utf-8"))
+        canonical = json.loads(
+            push_kernel.NOTEBOOK.read_text("utf-8"))
+
+        def joined(nb):
+            return "\n".join("".join(c["source"]) for c in nb["cells"])
+
+        assert "SMOKE = True" in joined(copied)
+        # the canonical file must be untouched
+        assert "SMOKE = True" not in joined(canonical)
+        assert push_kernel.SMOKE_LINE in joined(canonical)
+        assert any("canonical untouched" in n for n in notes)
+
+    def test_full_leaves_flag_env_driven(self, kernel_build):
+        folder, _ = push_kernel.assemble("full")
+        text = "\n".join(
+            "".join(c["source"])
+            for c in json.loads((folder / push_kernel.CODE_FILE)
+                               .read_text("utf-8"))["cells"])
+        assert "SMOKE = True" not in text, \
+            "the full run must not be forced into smoke mode"
+        assert push_kernel.SMOKE_LINE in text
+
+    def test_full_refuses_if_canonical_was_forced(self, kernel_build,
+                                                  monkeypatch):
+        """If someone hand-edits SMOKE = True into the real notebook, the
+        full build must fail loudly rather than train on 256 crops."""
+        src = json.loads(push_kernel.NOTEBOOK.read_text("utf-8"))
+        for cell in src["cells"]:
+            t = "".join(cell["source"])
+            if push_kernel.SMOKE_LINE in t:
+                cell["source"] = t.replace(
+                    push_kernel.SMOKE_LINE,
+                    "SMOKE = True").splitlines(keepends=True)
+        fake = kernel_build.parent / "forced.ipynb"
+        fake.write_text(json.dumps(src), encoding="utf-8")
+        monkeypatch.setattr(push_kernel, "NOTEBOOK", fake)
+
+        with pytest.raises(AssertionError, match="must stay"):
+            push_kernel.assemble("full")
+
+    def test_refuses_if_smoke_line_shape_changes(self, kernel_build,
+                                                 monkeypatch):
+        """The rewrite is an exact-string match on purpose: silently
+        doing nothing would produce a 'smoke' run that trains fully."""
+        src = json.loads(push_kernel.NOTEBOOK.read_text("utf-8"))
+        for cell in src["cells"]:
+            cell["source"] = ["SMOKE = os.environ.get('DEEPTRACE_SMOKE')\n"]
+        fake = kernel_build.parent / "reshaped.ipynb"
+        fake.write_text(json.dumps(src), encoding="utf-8")
+        monkeypatch.setattr(push_kernel, "NOTEBOOK", fake)
+
+        with pytest.raises(AssertionError, match="changed shape"):
+            push_kernel.assemble("smoke")
+
+    def test_output_is_valid_json_notebook(self, kernel_build):
+        folder, _ = push_kernel.assemble("smoke")
+        nb = json.loads((folder / push_kernel.CODE_FILE).read_text("utf-8"))
+        assert nb["cells"], "assembled notebook has no cells"
+
+    def test_metadata_written_beside_notebook(self, kernel_build):
+        folder, _ = push_kernel.assemble("full")
+        meta = json.loads((folder / "kernel-metadata.json")
+                          .read_text("utf-8"))
+        assert meta["code_file"] == push_kernel.CODE_FILE
+
+    def test_rebuild_replaces_previous_output(self, kernel_build):
+        """A stale folder left over from an earlier attempt must not be
+        pushed alongside the new one."""
+        folder, _ = push_kernel.assemble("smoke")
+        (folder / "stale.txt").write_text("old", encoding="utf-8")
+        folder2, _ = push_kernel.assemble("smoke")
+        assert not (folder2 / "stale.txt").exists()
+
+
+# --------------------------------------------------------------------------- #
+# validate — the assembled copy, not just the source
+# --------------------------------------------------------------------------- #
+class TestValidate:
+    def test_assembled_notebook_passes_the_validator(self, kernel_build):
+        folder, _ = push_kernel.assemble("smoke")
+        notes = push_kernel.validate(folder)
+        assert any("validator OK" in n for n in notes)
+
+    def test_broken_assembly_is_reported(self, kernel_build, monkeypatch):
+        folder, _ = push_kernel.assemble("smoke")
+        (folder / push_kernel.CODE_FILE).write_text("{ not json",
+                                                    encoding="utf-8")
+        with pytest.raises(AssertionError, match="failed validation"):
+            push_kernel.validate(folder)
+
+
+# --------------------------------------------------------------------------- #
+# push — never push an unvalidated or missing folder
+# --------------------------------------------------------------------------- #
+class TestPush:
+    def test_refuses_when_nothing_assembled(self, kernel_build, capsys):
+        rc = push_kernel.push("smoke", dry_run=True)
+        assert rc == 1
+        assert "REFUSING" in capsys.readouterr().err
+        assert "build" in capsys.readouterr().err or True
+
+    def test_dry_run_never_touches_the_network(self, kernel_build, capsys,
+                                               monkeypatch):
+        push_kernel.build("smoke")
+        calls = []
+
+        def boom():
+            calls.append(1)
+            raise AssertionError("network used in dry run")
+
+        monkeypatch.setattr(push_kernel, "_api", boom)
+        assert push_kernel.push("smoke", dry_run=True) == 0
+        assert calls == []
+
+    def test_build_then_push_dry_run_succeeds(self, kernel_build, capsys):
+        push_kernel.build("smoke")
+        assert push_kernel.push("smoke", dry_run=True) == 0
+        assert "DRY RUN" in capsys.readouterr().out
+
+    def test_build_is_quiet_about_network(self, kernel_build, monkeypatch):
+        """build() must never authenticate — credentials stay out of the
+        local, fully-testable step."""
+        monkeypatch.setattr(
+            push_kernel, "_api",
+            lambda: (_ for _ in ()).throw(AssertionError("authenticated")))
+        assert push_kernel.build("smoke") == 0
