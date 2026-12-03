@@ -1,0 +1,47 @@
+{
+  "detector": "YuNet face_detection_yunet_2023mar.onnx",
+  "git": {
+    "branch": "main",
+    "commit": "8ca21499993c26a8aaa7fafb0fcbf07d452adc0b",
+    "dirty": "yes",
+    "short": "8ca21499993c"
+  },
+  "measured_at_utc": "2026-12-03T00:44:15+00:00",
+  "phase": "P2.1",
+  "sample_size": 400,
+  "seed": 42,
+  "stats": {
+    "centring": {
+      "max_offset": 0.1679,
+      "mean_offset": 0.0154,
+      "median_offset": 0.0077,
+      "note": "0 = dead centre, 1.0 = corner of the crop",
+      "p95_offset": 0.0639
+    },
+    "detected": 398,
+    "detection_rate": 0.995,
+    "elapsed_seconds": 14.27,
+    "face_fill": {
+      "mean_face_height_ratio": 0.7921,
+      "median_face_height_ratio": 0.786,
+      "note": "detected face height / crop height"
+    },
+    "not_detected": 2,
+    "not_detected_files": [
+      "data\\training\\crops\\train\\fake\\14_15__talking_angry_couch__RF38N10R_f000450.jpg",
+      "data\\training\\crops\\train\\fake\\26_27__talking_angry_couch__IE9N0ZI9_f000060.jpg"
+    ],
+    "sampled": 400,
+    "unreadable": 0,
+    "unreadable_files": []
+  },
+  "task": "2.1.2 (crop quality)",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}
