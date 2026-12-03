@@ -62,6 +62,32 @@ MANIFEST_PATH = OUT_ROOT / "manifest.json"
 SAMPLE_EVERY = 15          # matches P1.1 default and the evidence chains
 JPEG_QUALITY = 95
 
+# Hard decode timeouts. Without them a stalled stream blocks cap.read()
+# indefinitely: on fake/FaceSwap/761_766.mp4 OpenCV printed its own
+# "Stream timeout triggered after 216042 ms" warning and then NEVER
+# returned, freezing a 1400-video job for 35 minutes at video #601.
+# (ffprobe read the same file instantly, so the file was not corrupt —
+# the OpenCV/ffmpeg reader simply wedged.)
+OPEN_TIMEOUT_MS = 20_000
+READ_TIMEOUT_MS = 20_000
+
+
+def open_video(video: Path) -> cv2.VideoCapture:
+    """Open a video with hard open/read timeouts.
+
+    A timeout turns a stall into a normal failure: the read returns False,
+    `process_video` raises, the file is recorded in the manifest's error
+    list, and the batch moves on. Nothing is skipped silently.
+    """
+    try:
+        return cv2.VideoCapture(str(video), cv2.CAP_FFMPEG, [
+            cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, OPEN_TIMEOUT_MS,
+            cv2.CAP_PROP_READ_TIMEOUT_MSEC, READ_TIMEOUT_MS,
+        ])
+    except (cv2.error, TypeError):
+        # backend rejected the params array — fall back to the plain open
+        return cv2.VideoCapture(str(video))
+
 
 def log(msg: str) -> None:
     print(msg, flush=True)
@@ -89,7 +115,7 @@ def process_video(
     sample_every: int = SAMPLE_EVERY,
 ) -> dict[str, Any]:
     """Decode -> sample -> detect -> crop -> write, in a single pass."""
-    cap = cv2.VideoCapture(str(video))
+    cap = open_video(video)
     if not cap.isOpened():
         raise IOError(f"could not open video: {video}")
 
