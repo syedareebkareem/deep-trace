@@ -48,30 +48,66 @@ def sha256(path: str | Path, max_bytes: int | None = None) -> str:
     """sha256 of a file. `max_bytes` caps reads for very large files.
 
     Returns 'sha256:<hex>' so the algorithm is never ambiguous later.
+
+    Two details that matter for an evidence tool:
+
+      - the read honours `max_bytes` EXACTLY. Chunked reads used to
+        overshoot it (one 1 MiB chunk against a 10-byte cap hashed all
+        1 MiB), so '+partial(10)' labelled a hash of a different number
+        of bytes than it claimed.
+      - '+partial(N)' appears ONLY when bytes were genuinely left unread.
+        Marking a complete hash as partial would be a false claim in a
+        record whose whole purpose is to be trusted.
     """
     p = Path(path)
     h = hashlib.sha256()
     read = 0
+    truncated = False
     with p.open("rb") as f:
         while True:
-            block = f.read(_CHUNK)
+            if max_bytes is not None:
+                want = min(_CHUNK, max_bytes - read)
+                if want <= 0:
+                    # cap reached exactly — is there anything beyond it?
+                    truncated = bool(f.read(1))
+                    break
+            else:
+                want = _CHUNK
+            block = f.read(want)
             if not block:
                 break
             h.update(block)
             read += len(block)
-            if max_bytes is not None and read >= max_bytes:
-                break
-    suffix = "" if max_bytes is None else f"+partial({max_bytes})"
+    suffix = f"+partial({max_bytes})" if truncated else ""
     return f"sha256:{h.hexdigest()}{suffix}"
+
+
+def relativise(path: str | Path, root: str | Path | None = None) -> str:
+    """Repo-relative path when possible, absolute otherwise.
+
+    `Path.relative_to` RAISES for a path outside `root` — and artifacts can
+    legitimately live anywhere (a temp download, a Kaggle artifact dir, a
+    pytest tmp_path). Recording a path must never be the thing that aborts
+    an operation.
+
+    This helper exists because that exact bug was written twice, in two
+    different scripts, before a test caught it. One implementation, used
+    everywhere.
+    """
+    p = Path(path)
+    base = Path(root) if root is not None else Path.cwd()
+    try:
+        return str(p.relative_to(base))
+    except ValueError:
+        return str(p)
 
 
 def describe(path: str | Path, root: str | Path | None = None) -> dict[str, Any]:
     """File -> {path, size_bytes, sha256, mtime_utc} — the proof record."""
     p = Path(path)
     stat = p.stat()
-    rel = str(p.relative_to(root)) if root else str(p)
     return {
-        "path": rel,
+        "path": relativise(p, root),
         "size_bytes": stat.st_size,
         "sha256": sha256(p),
         "mtime_utc": datetime.fromtimestamp(stat.st_mtime, timezone.utc)

@@ -44,7 +44,12 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.archive import git_commit, sha256, tool_versions  # noqa: E402
+from scripts.archive import (  # noqa: E402
+    git_commit,
+    relativise,
+    sha256,
+    tool_versions,
+)
 
 from backend.pipeline.infer import (  # noqa: E402
     INPUT_SIZE,
@@ -65,19 +70,6 @@ import torch  # noqa: E402
 CROPS_ROOT = ROOT / "data" / "training" / "crops"
 DEFAULT_OUT_DIR = ROOT / "evidence" / "metrics"
 BATCH_SIZE = 64
-
-
-def relativise(path: Path) -> str:
-    """Repo-relative path when possible, absolute otherwise.
-
-    `Path.relative_to` RAISES for a path outside the repo — and a checkpoint
-    can legitimately live anywhere (a temp download, a Kaggle artifact dir).
-    Recording the path must never be the thing that aborts an evaluation.
-    """
-    try:
-        return str(path.relative_to(ROOT))
-    except ValueError:
-        return str(path)
 
 
 # --------------------------------------------------------------------------- #
@@ -217,7 +209,7 @@ def evaluate(
         "phase": "P2.1",
         "task": "2.1.6",
         "evaluated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "checkpoint": relativise(checkpoint),
+        "checkpoint": relativise(checkpoint, ROOT),
         "checkpoint_sha256": sha256(checkpoint),
         "split": split,
         "threshold": threshold,
@@ -291,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print()
     print(record["metrics_pretty"])
-    print(f"\n  written: {relativise(out)}")
+    print(f"\n  written: {relativise(out, ROOT)}")
     return 0
 
 
