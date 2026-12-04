@@ -37,6 +37,8 @@ env/
 # packages; package-lock.json IS committed so installs are reproducible
 frontend/node_modules/
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
 
 # Model weights & training artifacts (downloaded, not committed — plan §repo layout)
 models/
