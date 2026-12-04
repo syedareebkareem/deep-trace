@@ -382,3 +382,91 @@ class TestAllowlist:
     def test_common_modules_are_not_allowlisted(self):
         for name in ("torch", "numpy", "cv2", "timm", "os", "json"):
             assert name not in KAGGLE_ONLY
+
+
+# --------------------------------------------------------------------------- #
+# the phase-2 loop must not be able to lose every epoch it trained
+# --------------------------------------------------------------------------- #
+class TestSafetyNet:
+    """The official checkpoint is written only AFTER the phase-2 loop.
+
+    A Kaggle session cut off at the 12-hour limit would therefore destroy
+    every epoch trained. Measured run-to-run variance on the same hardware
+    was 2x (phase-1 epoch: 84s in run 3, 42s in run 4 for identical work),
+    so a timeout is a real possibility rather than a hypothetical.
+    """
+
+    @staticmethod
+    def _cells() -> list[str]:
+        nb = json.loads(REAL_NOTEBOOK.read_text(encoding="utf-8"))
+        return ["".join(c["source"]) for c in nb["cells"]]
+
+    @pytest.mark.skipif(not REAL_NOTEBOOK.exists(),
+                        reason="notebook not written yet")
+    def test_intermediate_checkpoint_written_inside_the_improved_branch(self):
+        cells = self._cells()
+        phase2 = next(s for s in cells if "EPOCHS_PHASE2" in s)
+
+        assert "best_so_far.pt" in phase2, \
+            "phase 2 never saves to disk - a timeout would lose everything"
+
+        # it must be written WHEN IMPROVING, i.e. inside the `improved`
+        # branch - saving once after the loop is exactly the bug this
+        # guards against
+        head, _, tail = phase2.partition("if improved:")
+        assert tail, "phase 2 no longer has an `if improved:` branch"
+        branch, _, _ = tail.partition("\n    else:")
+        assert "best_so_far.pt" in branch, \
+            "best_so_far.pt must be saved inside the `if improved:` branch"
+
+        # and it must precede the final restore/save, not follow it
+        assert phase2.index("best_so_far.pt") < \
+            phase2.index("# restore the BEST weights")
+
+    @pytest.mark.skipif(not REAL_NOTEBOOK.exists(),
+                        reason="notebook not written yet")
+    def test_intermediate_checkpoint_carries_honest_provenance(self):
+        """If we ever salvage this file it must pass the same honesty gate
+        as the finished artifact — but its notes must say plainly that it
+        is an intermediate save, so nobody quotes it as the final model."""
+        cells = self._cells()
+        phase2 = next(s for s in cells if "EPOCHS_PHASE2" in s)
+        block = phase2[phase2.index("torch.save"):phase2.index("best_so_far.pt")]
+
+        assert "dataset" in block and "trained_at" in block, \
+            "partial checkpoint would be refused by infer.py's gate"
+        assert "INTERMEDIATE" in phase2, \
+            "the notes must identify this as a partial save"
+
+    @pytest.mark.skipif(not REAL_NOTEBOOK.exists(),
+                        reason="notebook not written yet")
+    def test_dataset_description_is_single_sourced(self):
+        """The dataset string appears in the intermediate save and in the
+        final meta. If the two are written out separately they will drift,
+        and a reader could be told two different things about one model."""
+        import re
+
+        cells = self._cells()
+
+        # exactly one cell DEFINES it (an assignment, not merely a use)
+        defining = [i for i, s in enumerate(cells)
+                    if re.search(r"^DATASET_DESC\s*=", s, re.M)]
+        assert len(defining) == 1, \
+            f"DATASET_DESC defined in cells {defining}, expected exactly 1"
+
+        # the literal text may appear ONLY in that definition
+        literal = "FaceForensics++ c23, 700 real + 700 fake subset"
+        carriers = [i for i, s in enumerate(cells) if literal in s]
+        assert carriers == defining, (
+            f"the dataset description literal appears in cells {carriers} "
+            f"but is defined in {defining} - it must live in one place")
+
+        # both save sites must reference the shared name. Match on
+        # torch.save too: markdown cells discuss `deeptrace_meta` in prose
+        # and are not saves.
+        savers = [s for s in cells
+                  if "deeptrace_meta" in s and "torch.save" in s]
+        assert len(savers) >= 2, "expected intermediate + final saves"
+        for s in savers:
+            assert "DATASET_DESC" in s, \
+                "a checkpoint save hardcodes the dataset string instead"

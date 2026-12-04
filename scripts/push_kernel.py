@@ -13,6 +13,9 @@ So every mistake that can be made locally is caught by `build` first.
 
     status  Read-only: poll one kernel's state and print its logs.
 
+    download Pull a finished kernel's checkpoint into models/, and refuse
+            it unless infer.py's honesty gate accepts it. Network.
+
 WHY A SMOKE VARIANT EXISTS
     The canonical notebook trains for 5 + up to 20 epochs over 33k crops.
     Batch B5 must prove the plumbing works (unpack -> dataset -> train ->
@@ -68,6 +71,14 @@ TITLES = {
 }
 
 CODE_FILE = "train_xception.ipynb"
+
+# what each variant saves (cell 23 picks by SMOKE) and where it lands
+OUT_NAMES = {
+    "full": "deeptrace_xception_v1.pt",
+    "smoke": "deeptrace_xception_smoke.pt",
+}
+OUTPUT_DIR = ROOT / "data" / "training" / "kernel_output"
+MODELS_DIR = ROOT / "models"
 
 
 def kernel_metadata(variant: str) -> dict:
@@ -267,6 +278,107 @@ def status(ref: str) -> int:
     return 0 if state == "complete" else 1
 
 
+def validate_checkpoint(path: Path) -> dict:
+    """Load a checkpoint through infer.py's honesty gate; return its meta.
+
+    This is deliberately the SAME call the local pipeline makes, not a
+    parallel re-implementation: a checkpoint that passes here is one the
+    app will accept, and one that fails is rejected before it ever reaches
+    `models/` — where it would otherwise sit looking like a finished model.
+    """
+    import torch
+
+    if not path.exists():
+        raise FileNotFoundError(f"checkpoint not found: {path}")
+
+    payload = torch.load(path, map_location="cpu", weights_only=False)
+    if "model_state_dict" not in payload:
+        raise AssertionError(
+            f"{path.name} has no model_state_dict — not a DeepTrace "
+            f"checkpoint (found keys: {sorted(payload)[:5]})")
+
+    meta = payload.get("deeptrace_meta")
+    if (not isinstance(meta, dict) or not meta.get("dataset")
+            or not meta.get("trained_at")):
+        raise AssertionError(
+            f"{path.name} has incomplete provenance — infer.py's gate would "
+            f"refuse it. Required: dataset + trained_at.")
+
+    # the gate itself
+    from backend.pipeline.infer import FramePredictor
+
+    FramePredictor.from_checkpoint(path)
+    return meta
+
+
+def download(variant: str, force: bool = False) -> int:
+    """Fetch a finished kernel's checkpoint and gate it before storing it.
+
+    Downloads to data/training/kernel_output/ first, validates THERE, and
+    only then copies into models/. A file that fails validation never
+    reaches the place the rest of the project reads from.
+    """
+    import re
+
+    ref = f"{OWNER}/{SLUGS[variant]}"
+    out_name = OUT_NAMES[variant]
+    dest = MODELS_DIR / out_name
+    stage = OUTPUT_DIR / variant
+
+    print(f"downloading checkpoint — variant: {variant}")
+    print(f"  kernel     : {ref}")
+    print(f"  looking for: {out_name}")
+
+    if dest.exists() and not force:
+        print(f"\n  REFUSING: {relativise(dest, ROOT)} already exists.\n"
+              f"    A trained checkpoint is never overwritten — it is the "
+              f"artifact every\n"
+              f"    number in this project traces back to.\n"
+              f"    Pass --force only if you mean to replace it.",
+              file=sys.stderr)
+        return 1
+
+    stage.mkdir(parents=True, exist_ok=True)
+    api = _api()
+    print("  fetching output ...")
+    try:
+        files, _ = api.kernels_output(ref, str(stage),
+                                      file_pattern=re.escape(out_name))
+    except Exception as exc:
+        print(f"\n  FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+    got = [Path(f) for f in files if Path(f).name == out_name]
+    if not got:
+        print(f"\n  REFUSING: {out_name} is not in that kernel's output.\n"
+              f"    Either the run has not finished or it failed before "
+              f"saving.\n"
+              f"    -> scripts/push_kernel.py status {ref}",
+              file=sys.stderr)
+        return 1
+
+    src = got[0]
+    print(f"  staged    : {relativise(src, ROOT)} "
+          f"({src.stat().st_size / 1e6:.1f} MB)")
+
+    try:
+        meta = validate_checkpoint(src)
+    except Exception as exc:
+        print(f"\n  REFUSING: the downloaded checkpoint failed the honesty "
+              f"gate:\n    {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dest)
+    print(f"  saved     : {relativise(dest, ROOT)} "
+          f"({dest.stat().st_size / 1e6:.1f} MB)")
+    print("  gate      : PASSED — infer.py will accept this checkpoint")
+    print("\n" + json.dumps(meta, indent=2))
+    print("\nnext: .venv\\Scripts\\python.exe scripts\\eval_model.py "
+          f"--checkpoint {relativise(dest, ROOT)} --split test")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Push the training notebook "
                                              "to Kaggle")
@@ -285,10 +397,19 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("ref", nargs="?",
                     default=f"{OWNER}/{SLUGS['smoke']}")
 
+    dl = sub.add_parser("download",
+                        help="fetch the checkpoint + run the honesty gate")
+    dl.add_argument("--smoke", action="store_true",
+                    help="fetch the smoke checkpoint instead of the real one")
+    dl.add_argument("--force", action="store_true",
+                    help="overwrite an existing models/ checkpoint")
+
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     variant = "smoke" if getattr(args, "smoke", False) else "full"
+    if args.command == "download":
+        return download(variant, force=args.force)
     if args.command == "build":
         return build(variant)
     if args.command == "push":

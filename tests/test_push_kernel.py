@@ -275,3 +275,191 @@ class TestPush:
             push_kernel, "_api",
             lambda: (_ for _ in ()).throw(AssertionError("authenticated")))
         assert push_kernel.build("smoke") == 0
+
+
+# --------------------------------------------------------------------------- #
+# download — a checkpoint must pass the honesty gate before it reaches models/
+# --------------------------------------------------------------------------- #
+class _FakeApi:
+    """Stands in for Kaggle: hands back whatever files we pre-load."""
+
+    def __init__(self, files: dict | None = None, error: Exception | None = None):
+        self.files = files or {}
+        self.error = error
+
+    def kernels_output(self, ref, path, file_pattern=None, **kwargs):
+        if self.error is not None:
+            raise self.error
+        import re as _re
+
+        pat = _re.compile(file_pattern) if file_pattern else None
+        out = []
+        for name, data in self.files.items():
+            if pat and not pat.search(name):
+                continue
+            p = Path(path) / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+            out.append(str(p))
+        return out, None
+
+
+@pytest.fixture()
+def download_dirs(tmp_path, monkeypatch):
+    """Point OUTPUT_DIR and MODELS_DIR at scratch space."""
+    monkeypatch.setattr(push_kernel, "OUTPUT_DIR", tmp_path / "output")
+    monkeypatch.setattr(push_kernel, "MODELS_DIR", tmp_path / "models")
+    return tmp_path / "models"
+
+
+@pytest.fixture(scope="module")
+def real_checkpoint_bytes(tmp_path_factory):
+    """A genuine, gate-passing checkpoint, built once for the module.
+
+    Building legacy_xception is ~20M parameters, so doing it per-test would
+    dominate the run. Saved to bytes so tests can hand it to the fake API.
+    """
+    import io
+
+    import torch
+
+    from backend.pipeline.infer import LABELS, META_KEY, Provenance, build_model
+
+    model = build_model(len(LABELS), pretrained=False)
+    meta = Provenance(dataset="ff_c23_smoke", trained_at="2026-12-04",
+                      epochs=1, val_accuracy=0.5).to_dict()
+    buf = io.BytesIO()
+    torch.save({"model_state_dict": model.state_dict(), META_KEY: meta}, buf)
+    return buf.getvalue()
+
+
+class TestValidateCheckpoint:
+    def test_missing_file_raises(self, tmp_path):
+        with pytest.raises(FileNotFoundError):
+            push_kernel.validate_checkpoint(tmp_path / "nope.pt")
+
+    def test_rejects_bare_state_dict(self, tmp_path):
+        """A file with no model_state_dict wrapper is not a DeepTrace
+        checkpoint at all — it could be anything."""
+        import torch
+
+        p = tmp_path / "bare.pt"
+        torch.save({"w": 1, "b": 2}, p)
+        with pytest.raises(AssertionError, match="model_state_dict"):
+            push_kernel.validate_checkpoint(p)
+
+    def test_rejects_incomplete_provenance(self, tmp_path):
+        """dataset or trained_at missing -> the gate would refuse it, so we
+        must refuse it here rather than let it sit in models/ looking done."""
+        import torch
+
+        from backend.pipeline.infer import META_KEY
+
+        p = tmp_path / "half.pt"
+        torch.save({"model_state_dict": {"w": 1},
+                    META_KEY: {"dataset": "ff_c23"}}, p)
+        with pytest.raises(AssertionError, match="provenance"):
+            push_kernel.validate_checkpoint(p)
+
+    def test_accepts_a_real_checkpoint(self, tmp_path, real_checkpoint_bytes):
+        import torch
+
+        p = tmp_path / "good.pt"
+        p.write_bytes(real_checkpoint_bytes)
+        meta = push_kernel.validate_checkpoint(p)
+        assert meta["dataset"] == "ff_c23_smoke"
+        assert meta["trained_at"]
+
+
+class TestDownload:
+    def test_refuses_when_output_absent(self, download_dirs, monkeypatch,
+                                        capsys):
+        monkeypatch.setattr(push_kernel, "_api", lambda: _FakeApi())
+        rc = push_kernel.download("full")
+        assert rc == 1
+        err = capsys.readouterr().err
+        assert "not in that kernel" in err
+        assert "deeptrace_xception_v1.pt" in err
+
+    def test_refuses_to_overwrite_existing(self, download_dirs, monkeypatch,
+                                           capsys):
+        """The trained checkpoint is the artifact every number traces back
+        to — it is never silently replaced."""
+        download_dirs.mkdir(parents=True)
+        (download_dirs / "deeptrace_xception_v1.pt").write_bytes(b"old")
+
+        def boom():
+            raise AssertionError("should not reach the network")
+
+        monkeypatch.setattr(push_kernel, "_api", boom)
+        rc = push_kernel.download("full")
+        assert rc == 1
+        assert "already exists" in capsys.readouterr().err
+        assert (download_dirs / "deeptrace_xception_v1.pt").read_bytes() == b"old"
+
+    def test_force_allows_replacement(self, download_dirs, monkeypatch,
+                                      real_checkpoint_bytes):
+        download_dirs.mkdir(parents=True)
+        (download_dirs / "deeptrace_xception_v1.pt").write_bytes(b"old")
+        monkeypatch.setattr(
+            push_kernel, "_api",
+            lambda: _FakeApi({"deeptrace_xception_v1.pt":
+                              real_checkpoint_bytes}))
+        assert push_kernel.download("full", force=True) == 0
+        assert (download_dirs / "deeptrace_xception_v1.pt").read_bytes() == \
+            real_checkpoint_bytes
+
+    def test_gate_failure_never_reaches_models(self, download_dirs,
+                                               monkeypatch, capsys):
+        """A checkpoint that fails validation must be refused — and must
+        not be copied into models/, where it would look like a result."""
+        import io
+        import torch
+
+        bad = io.BytesIO()
+        torch.save({"model_state_dict": {"w": 1}}, bad)
+        monkeypatch.setattr(
+            push_kernel, "_api",
+            lambda: _FakeApi({"deeptrace_xception_v1.pt": bad.getvalue()}))
+
+        rc = push_kernel.download("full")
+        assert rc == 1
+        assert "honesty gate" in capsys.readouterr().err
+        assert not (download_dirs / "deeptrace_xception_v1.pt").exists()
+
+    def test_happy_path_stages_then_stores(self, download_dirs, monkeypatch,
+                                           real_checkpoint_bytes, capsys):
+        monkeypatch.setattr(
+            push_kernel, "_api",
+            lambda: _FakeApi({"deeptrace_xception_v1.pt":
+                              real_checkpoint_bytes}))
+        rc = push_kernel.download("full")
+        assert rc == 0
+
+        out = capsys.readouterr().out
+        assert "gate      : PASSED" in out
+        dest = download_dirs / "deeptrace_xception_v1.pt"
+        assert dest.exists()
+        assert dest.stat().st_size == len(real_checkpoint_bytes)
+        # staged copy kept as proof of exactly what was fetched
+        staged = (push_kernel.OUTPUT_DIR / "full" /
+                  "deeptrace_xception_v1.pt")
+        assert staged.exists()
+
+    def test_smoke_uses_its_own_filename(self, download_dirs, monkeypatch,
+                                         real_checkpoint_bytes):
+        """A smoke checkpoint must never land on the real model's name."""
+        monkeypatch.setattr(
+            push_kernel, "_api",
+            lambda: _FakeApi({"deeptrace_xception_smoke.pt":
+                              real_checkpoint_bytes}))
+        assert push_kernel.download("smoke") == 0
+        assert (download_dirs / "deeptrace_xception_smoke.pt").exists()
+        assert not (download_dirs / "deeptrace_xception_v1.pt").exists()
+
+    def test_api_error_returns_one(self, download_dirs, monkeypatch, capsys):
+        monkeypatch.setattr(
+            push_kernel, "_api",
+            lambda: _FakeApi(error=RuntimeError("network down")))
+        assert push_kernel.download("full") == 1
+        assert "network down" in capsys.readouterr().err
