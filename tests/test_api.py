@@ -408,6 +408,27 @@ class TestContractDocMatchesReality:
         doc = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
         assert '"detail"' in doc
 
+    def test_history_example_matches_the_real_endpoint(self, tmp_path, tiny_video):
+        """docs/api.md section 5 must be the actual /api/history shape."""
+        doc = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+        start = doc.index("GET /api/history")
+        first = doc.index("```json", start) + len("```json\n")
+        end = doc.index("```", first)
+        documented = json.loads(doc[first:end])
+
+        client = TestClient(create_app(Settings(
+            storage_dir=tmp_path / "scans", run_analysis=False)))
+        # a real row, so the row shape (not just the envelope) is compared
+        client.post("/api/scans",
+                    files={"video": ("clip.mp4", tiny_video.read_bytes(),
+                                     "video/mp4")})
+        real = client.get("/api/history").json()
+
+        assert set(documented) == set(real), (
+            f"doc says {sorted(documented)}, endpoint returns {sorted(real)}")
+        assert set(documented["scans"][0]) == set(real["scans"][0]), (
+            "history row shape in docs/api.md has drifted from the endpoint")
+
 
 # --------------------------------------------------------------------------- #
 # Gate P1.5 needs a full analysis triggerable with NO frontend. The gate is
@@ -480,3 +501,177 @@ class TestEndToEndWiring:
             assert called["progress"] is not None
         finally:
             agg.analyze_video = real_analyze
+
+
+# --------------------------------------------------------------------------- #
+# P1.7 / task 1.7.2 - persistence: history in SQLite, survives a restart.
+# "Restart" here means a BRAND-NEW app object over the same storage dir:
+# a fresh JobStore (the in-memory dict is empty) + the same DB file,
+# which is exactly what happens when uvicorn is stopped and started.
+# --------------------------------------------------------------------------- #
+class TestHistoryPersistence:
+    @staticmethod
+    def _app(tmp_path):
+        return create_app(Settings(storage_dir=tmp_path / "scans",
+                                   run_analysis=False))
+
+    @staticmethod
+    def _upload(c, tiny_video, name="clip.mp4"):
+        r = c.post("/api/scans",
+                   files={"video": (name, tiny_video.read_bytes(),
+                                    "video/mp4")})
+        assert r.status_code == 202, r.text
+        return r.json()["id"]
+
+    @staticmethod
+    def _finish(app, scan_id):
+        """Drive a scan to done exactly as the background task would."""
+        from backend.pipeline.aggregate import AnalysisResult
+        import backend.pipeline.aggregate as agg
+
+        real = agg.analyze_video
+        agg.analyze_video = lambda *a, **k: AnalysisResult(
+            verdict="Inconclusive", video_score=0.5,
+            frame_scores=[0.5, 0.6],
+            suspicious_frames=[{"frame_index": 1, "score": 0.6,
+                                "above_threshold": False,
+                                "in_top_decile": True,
+                                "reason": "top 10% of this video's frames"}],
+            warning="stub")
+        try:
+            app.state.run_scan(scan_id)
+        finally:
+            agg.analyze_video = real
+
+    # --------------------------- task 1.7.2 ----------------------------- #
+    def test_upload_appears_in_history_immediately(self, tmp_path, tiny_video):
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        scan_id = self._upload(c, tiny_video)
+
+        hist = c.get("/api/history")
+        assert hist.status_code == 200, hist.text
+        body = hist.json()
+        assert body["count"] == 1
+        row = body["scans"][0]
+        assert row["id"] == scan_id
+        assert row["filename"] == "clip.mp4"
+        assert row["status"] in ("queued", "running")
+        assert set(row) == {"id", "filename", "status", "stage", "error",
+                            "created_at", "updated_at", "progress"}
+
+    def test_finished_scan_shows_verdict_in_history(self, tmp_path, tiny_video):
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        scan_id = self._upload(c, tiny_video)
+        self._finish(app, scan_id)
+
+        row = c.get("/api/history").json()["scans"][0]
+        assert row["status"] == "done"
+        assert row["stage"] == "complete"
+
+    def test_history_is_newest_first(self, tmp_path, tiny_video):
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        ids = [self._upload(c, tiny_video, name=f"v{i}.mp4")
+               for i in range(3)]
+        got = [r["id"] for r in c.get("/api/history").json()["scans"]]
+        assert got == list(reversed(ids)), "history must be newest first"
+
+    def test_limit_is_validated(self, tmp_path, tiny_video):
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        self._upload(c, tiny_video)
+        assert c.get("/api/history?limit=0").status_code == 400
+        assert c.get("/api/history?limit=501").status_code == 400
+        assert c.get("/api/history?limit=1").status_code == 200
+        assert c.get("/api/history?limit=1").json()["count"] == 1
+
+    def test_empty_history_is_200_not_404(self, tmp_path):
+        c = TestClient(self._app(tmp_path))
+        body = c.get("/api/history").json()
+        assert body == {"scans": [], "count": 0}
+
+    # ------------------- restart survival (the point) ------------------- #
+    def test_history_survives_a_restart(self, tmp_path, tiny_video):
+        first = self._app(tmp_path)
+        c1 = TestClient(first)
+        scan_id = self._upload(c1, tiny_video)
+        self._finish(first, scan_id)
+
+        # RESTART: new app = empty JobStore, same storage dir + DB file
+        second = self._app(tmp_path)
+        c2 = TestClient(second)
+        assert second.state.jobs.get(scan_id) is None, \
+            "sanity: the in-memory store really is empty after restart"
+
+        hist = c2.get("/api/history").json()
+        assert hist["count"] == 1, "history lost across restart"
+        assert hist["scans"][0]["id"] == scan_id
+        assert hist["scans"][0]["status"] == "done"
+
+        # the scan can be re-opened, not just listed
+        status = c2.get(f"/api/scans/{scan_id}")
+        assert status.status_code == 200, status.text
+        assert status.json()["status"] == "done"
+
+        res = c2.get(f"/api/scans/{scan_id}/results")
+        assert res.status_code == 200, res.text
+        assert res.json()["verdict"] == "Inconclusive"
+
+    def test_results_rebuilt_from_db_when_result_json_is_gone(
+            self, tmp_path, tiny_video):
+        """result.json is a convenience; the DB is the record of truth."""
+        first = self._app(tmp_path)
+        c1 = TestClient(first)
+        scan_id = self._upload(c1, tiny_video)
+        self._finish(first, scan_id)
+
+        stored = tmp_path / "scans" / scan_id / "result.json"
+        assert stored.exists()
+        stored.unlink()                      # simulate losing the file
+
+        c2 = TestClient(self._app(tmp_path))
+        res = c2.get(f"/api/scans/{scan_id}/results")
+        assert res.status_code == 200, res.text
+        body = res.json()
+        assert body["verdict"] == "Inconclusive"
+        assert body["frame_scores"] == [0.5, 0.6]
+        # flagged frame comes back WITH its reason
+        assert body["suspicious_frames"][0]["frame_index"] == 1
+        assert "top 10%" in body["suspicious_frames"][0]["reason"]
+        # same top-level keys as the on-disk result had (contract shape)
+        assert {"verdict", "video_score", "frame_scores",
+                "suspicious_frames", "method", "thresholds",
+                "n_frames_scored", "n_frames_no_face",
+                "warning"} <= set(body)
+
+    def test_failed_scan_stays_failed_after_restart(self, tmp_path, tiny_video):
+        first = self._app(tmp_path)
+        c1 = TestClient(first)
+        scan_id = self._upload(c1, tiny_video)
+
+        import backend.pipeline.aggregate as agg
+        real = agg.analyze_video
+
+        def boom(*a, **k):
+            raise RuntimeError("pipeline exploded")
+        agg.analyze_video = boom
+        try:
+            first.state.run_scan(scan_id)
+        finally:
+            agg.analyze_video = real
+
+        assert c1.get(f"/api/scans/{scan_id}").json()["status"] == "failed"
+
+        c2 = TestClient(self._app(tmp_path))
+        assert c2.get("/api/history").json()["scans"][0]["status"] == "failed"
+        # results of a failed scan are a 409 with the error, after restart
+        r = c2.get(f"/api/scans/{scan_id}/results")
+        assert r.status_code == 409
+        assert "pipeline exploded" in r.json()["detail"]
+
+    def test_unknown_scan_is_still_404_after_restart(self, tmp_path):
+        c = TestClient(self._app(tmp_path))
+        assert c.get("/api/scans/nope").status_code == 404
+        assert c.get("/api/scans/nope/results").status_code == 404

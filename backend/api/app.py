@@ -44,6 +44,7 @@ from backend.api.validation import (  # noqa: E402
     probe_video,
     validate_upload,
 )
+from backend.db import Database  # noqa: E402
 
 # how many bytes we read at once while saving an upload
 _CHUNK = 1024 * 1024
@@ -58,9 +59,17 @@ class Settings:
     # the pipeline needs the repo root on sys.path (extract_frames.py lives
     # there); tests override this with a fake so no GPU/model is ever built
     run_analysis: bool = True
+    # None -> one level above storage_dir (data/deeptrace.db in production,
+    # a scratch dir in tests). Explicit so a test can point at tmp_path.
+    db_path: Path | None = None
 
     def scan_dir(self, scan_id: str) -> Path:
         return self.storage_dir / scan_id
+
+    def resolve_db_path(self) -> Path:
+        if self.db_path is not None:
+            return self.db_path
+        return self.storage_dir.parent / "deeptrace.db"
 
 
 def _save_upload(upload: UploadFile, dest: Path, limit: int) -> int:
@@ -88,6 +97,69 @@ def _save_upload(upload: UploadFile, dest: Path, limit: int) -> int:
     return total
 
 
+def _scan_row_to_dict(row: dict) -> dict:
+    """A `scans` table row -> the shape GET /api/scans/{id} returns.
+
+    The DB does not store `stage`/`progress` (they are live-polling
+    concerns); for a finished scan the stage is derived from status so
+    the response keeps the exact contract the frontend already parses.
+    """
+    status = row["status"]
+    stage = {"done": "complete", "failed": "failed"}.get(status, status)
+    return {
+        "id": row["id"],
+        "filename": row["filename"],
+        "status": status,
+        "stage": stage,
+        "error": row["error"] or "",
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+        "progress": [],
+    }
+
+
+def _result_from_row(row: dict) -> dict:
+    """Rebuild a results payload from the DB when result.json is gone.
+
+    Same keys as AnalysisResult.to_dict() — the contract test in
+    tests/test_api.py compares against this shape, so any drift shows
+    up there. Frame scores come back as a plain list (index = position),
+    and suspicious frames carry the `reason` saved at analysis time.
+    """
+    from backend.pipeline.aggregate import Thresholds
+
+    frames = row.get("_frame_scores") or []
+    scores = [f["score"] for f in frames]
+    suspicious = [
+        {
+            "frame_index": f["frame_index"],
+            "score": f["score"],
+            "above_threshold": False,   # recomputed below from thresholds
+            "in_top_decile": bool(f["flagged"]),
+            "reason": f["reason"],
+        }
+        for f in frames
+        if f["flagged"]
+    ]
+    thresholds = Thresholds()
+    for entry in suspicious:
+        entry["above_threshold"] = (
+            entry["score"] >= thresholds.high
+            or entry["score"] <= thresholds.low
+        )
+    return {
+        "verdict": row["verdict"],
+        "video_score": row["video_score"],
+        "frame_scores": scores,
+        "suspicious_frames": suspicious,
+        "method": row["method"],
+        "thresholds": thresholds.to_dict(),
+        "n_frames_scored": row["n_frames_scored"],
+        "n_frames_no_face": row["n_frames_no_face"],
+        "warning": row["warning"] or "",
+    }
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """App factory. Tests build one per test with a temp storage_dir."""
     st = settings or Settings()
@@ -105,6 +177,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = st
     app.state.jobs = JobStore()
+    # SQLite is the durable copy of history (task 1.7.1/1.7.2). The
+    # JobStore above stays the LIVE record for polling; the DB is what
+    # survives a restart, so GET /api/history reads it and the status
+    # endpoints fall back to it when the process that made them is gone.
+    app.state.db = Database(st.resolve_db_path())
+    app.state.db.init_schema()
 
     # The P1.6 dev server runs on a different port from this API, so the
     # browser would block every request without this. Restricted to local
@@ -155,12 +233,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             payload = result.to_dict()
             app.state.jobs.set_result(scan_id, payload)
             _write_result_file(st.scan_dir(scan_id), payload)
+            # durable copy: history must outlive this process (1.7.2)
+            app.state.db.save_result(
+                scan_id, payload, status="done",
+                error="", updated_at=app.state.jobs.get(scan_id).updated_at,
+            )
         except Exception as exc:      # noqa: BLE001 — surface, never swallow
             # A failed scan must END, not hang. The UI polls until it sees
             # a terminal state, so anything that escapes here without
             # `failed` leaves an infinite spinner on screen (P1.6, T3).
+            message = f"{type(exc).__name__}: {exc}"
             app.state.jobs.transition(
-                scan_id, "failed", stage="failed", error=f"{type(exc).__name__}: {exc}")
+                scan_id, "failed", stage="failed", error=message)
+            app.state.db.mark_failed(
+                scan_id, message,
+                updated_at=app.state.jobs.get(scan_id).updated_at)
 
     app.state.run_scan = run
 
@@ -202,6 +289,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         job = ScanJob(id=scan_id, filename=filename, video_path=str(dest))
         app.state.jobs.create(job)
+        # row exists from the first second, so a crash mid-analysis still
+        # leaves a trace of the upload in history (1.7.2)
+        app.state.db.insert_scan(job)
 
         if st.run_analysis:
             background.add_task(run, scan_id)
@@ -210,10 +300,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/scans/{scan_id}")
     def get_scan(scan_id: str) -> dict:
-        """Status polling endpoint (task 1.5.3)."""
+        """Status polling endpoint (task 1.5.3).
+
+        Falls back to SQLite when the in-memory job is gone (server
+        restarted since the upload) — history must be re-openable (1.7.2).
+        """
         job = app.state.jobs.get(scan_id)
         if job is None:
-            raise HTTPException(status_code=404, detail=f"Unknown scan: {scan_id}")
+            row = app.state.db.get_scan(scan_id)
+            if row is None:
+                raise HTTPException(
+                    status_code=404, detail=f"Unknown scan: {scan_id}")
+            return _scan_row_to_dict(row)
         return job.to_dict()
 
     @app.get("/api/scans/{scan_id}/results")
@@ -221,7 +319,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Scores, verdict and suspicious frames (task 1.5.4)."""
         job = app.state.jobs.get(scan_id)
         if job is None:
-            raise HTTPException(status_code=404, detail=f"Unknown scan: {scan_id}")
+            # restarted server: rebuild the result from the DB + the
+            # result.json this process wrote before it died
+            row = app.state.db.get_scan(scan_id)
+            if row is None:
+                raise HTTPException(
+                    status_code=404, detail=f"Unknown scan: {scan_id}")
+            if row["status"] == "failed":
+                raise HTTPException(
+                    status_code=409, detail=f"Scan failed: {row['error']}")
+            stored = st.scan_dir(scan_id) / "result.json"
+            if row["status"] != "done":
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Scan is {row['status']} — not finished yet.")
+            if stored.exists():
+                import json
+                return json.loads(stored.read_text(encoding="utf-8"))
+            # result.json lost but the DB has the scores: reconstruct
+            row["_frame_scores"] = app.state.db.get_frame_scores(scan_id)
+            return _result_from_row(row)
 
         if job.status in ("queued", "running"):
             # 409, not 400: the request is well-formed, the *state* is not
@@ -235,6 +352,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         assert job.result is not None      # done implies a result
         return job.result
+
+    @app.get("/api/history")
+    def get_history(limit: int = 100) -> dict:
+        """Past scans, newest first (task 1.7.2).
+
+        Reads SQLite, not the JobStore: the point of history is that it
+        survives the process that created it. `limit` caps the payload;
+        the UI shows a page of rows, not the whole table.
+        """
+        if limit < 1 or limit > 500:
+            raise HTTPException(
+                status_code=400,
+                detail="limit must be between 1 and 500")
+        rows = app.state.db.list_scans(limit=limit)
+        return {
+            "scans": [_scan_row_to_dict(r) for r in rows],
+            "count": len(rows),
+        }
 
     return app
 

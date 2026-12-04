@@ -196,7 +196,59 @@ curl http://localhost:8000/api/scans/a1b2c3d4e5f60718/results
 
 ---
 
-## 5. Typical client flow
+## 5. `GET /api/history` — past scans (P1.7, task 1.7.2)
+
+Newest first. Reads **SQLite** (`data/deeptrace.db`), so the list is
+identical before and after a server restart — this is what makes a
+finished analysis re-openable instead of evaporating on shutdown.
+
+```powershell
+curl "http://localhost:8000/api/history?limit=50"
+```
+
+| Parameter | Type | Default | Bounds |
+|---|---|---|---|
+| `limit` | int (query) | `100` | 1–500, else `400` |
+
+**200**
+
+```json
+{
+  "scans": [
+    {
+      "id": "a1b2c3d4e5f60718",
+      "filename": "clip.mp4",
+      "status": "done",
+      "stage": "complete",
+      "error": "",
+      "created_at": "2026-12-04T09:15:00+00:00",
+      "updated_at": "2026-12-04T09:15:31+00:00",
+      "progress": []
+    }
+  ],
+  "count": 1
+}
+```
+
+Each entry is the **same shape** as `GET /api/scans/{id}` (the frontend
+re-uses one renderer for both), with two differences:
+
+- `progress` is always `[]` — progress messages are live-polling state
+  and are not part of the durable record;
+- `stage` is derived from `status` (`done → "complete"`,
+  `failed → "failed"`).
+
+Empty history is `200` with `{"scans": [], "count": 0}`, never `404`.
+
+**Re-opening a scan after a restart:** `GET /api/scans/{id}` and
+`GET /api/scans/{id}/results` fall back to the database when the
+in-memory job is gone, so any id in this list still answers. Results are
+served from `result.json` when present, else rebuilt from the stored
+frame scores (same keys as section 4).
+
+---
+
+## 6. Typical client flow
 
 ```
 POST /api/scans            → 202 {id, status:"queued"}
@@ -215,19 +267,22 @@ failed analysis ends in `failed`, never in an endless `running`.
 
 ---
 
-## 6. Storage layout (server-side, for reference)
+## 7. Storage layout (server-side, for reference)
 
 ```
-data/scans/
-  <scan_id>/
-    video.mp4        ← as uploaded
-    work/            ← frames + crops (pipeline workdir)
-    result.json      ← result persisted beside the video (read by P1.7)
-  rejected/
-    <scan_id>_video.mp4   ← bytes of rejected uploads, kept as evidence
+data/
+  deeptrace.db      ← SQLite history (scans + frame_scores); survives restarts
+  scans/
+    <scan_id>/
+      video.mp4        ← as uploaded
+      work/            ← frames + crops (pipeline workdir)
+      result.json      ← result persisted beside the video (read by P1.7)
+    rejected/
+      <scan_id>_video.mp4   ← bytes of rejected uploads, kept as evidence
 ```
 
 ---
 
-*Contract enforced by `tests/test_api.py` (T1–T7). Changes to this file
-must land with matching test changes in the same commit.*
+*Contract enforced by `tests/test_api.py` (T1–T7 + P1.7 history and
+restart-survival tests). Changes to this file must land with matching
+test changes in the same commit.*
