@@ -1,0 +1,357 @@
+"""
+tests/test_api.py — Phase P1.5, Task 1.5.7 (API contract tests)
+
+WHAT: pins the HTTP contract in docs/api.md, which P1.6 builds against.
+
+WHY: the frontend can only be as reliable as this contract. Every failure
+     mode below compiles happily and only shows up as a broken UI later:
+
+       T1  valid upload      -> 202 + scan id
+       T2  .exe renamed .mp4 -> 400  (ffprobe, not the extension)
+       T3  oversized         -> 413
+       T4  unknown scan      -> 404
+       T5  status monotonic  -> queued -> running -> done/failed only
+       T6  3 concurrent uploads do not share work dirs
+       T7  Swagger UI renders
+
+     `run_analysis=False` in most tests: they are testing the CONTRACT,
+     not the model. Building Xception for an upload test would make the
+     suite slow and would couple HTTP behaviour to GPU availability.
+
+Run: .venv\\Scripts\\python.exe -m pytest tests\\ -q
+"""
+
+from __future__ import annotations
+
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from backend.api.app import Settings, create_app  # noqa: E402
+from backend.api.jobs import (  # noqa: E402
+    IllegalTransition,
+    JobStore,
+    ScanJob,
+)
+from backend.api.validation import (  # noqa: E402
+    MAX_UPLOAD_BYTES,
+    UploadRejected,
+    check_extension,
+    check_size,
+    probe_video,
+    validate_upload,
+)
+from tests.test_extract import make_synthetic_video  # noqa: E402
+
+
+# --------------------------------------------------------------------------- #
+# fixtures
+# --------------------------------------------------------------------------- #
+@pytest.fixture()
+def app(tmp_path):
+    """An app writing to a scratch dir, with analysis switched OFF.
+
+    Tests drive the status machine by hand so a scan can be put into any
+    state without running the pipeline.
+    """
+    return create_app(Settings(storage_dir=tmp_path / "scans",
+                               run_analysis=False))
+
+
+@pytest.fixture()
+def client(app):
+    return TestClient(app)
+
+
+@pytest.fixture(scope="module")
+def tiny_video(tmp_path_factory) -> Path:
+    """A real, ffprobe-readable mp4. 1 second is enough to be valid."""
+    p = tmp_path_factory.mktemp("vid") / "sample.mp4"
+    return make_synthetic_video(p, fps=10, seconds=1)
+
+
+def _upload(client, name: str, data: bytes):
+    return client.post("/api/scans",
+                       files={"video": (name, data, "video/mp4")})
+
+
+# --------------------------------------------------------------------------- #
+# T1 — valid upload is accepted
+# --------------------------------------------------------------------------- #
+class TestValidUpload:
+    def test_returns_202_with_scan_id(self, client, tiny_video):
+        r = _upload(client, "sample.mp4", tiny_video.read_bytes())
+        assert r.status_code == 202, r.text
+        body = r.json()
+        assert body["id"], "response must carry a scan id"
+        assert body["status"] == "queued"
+        assert body["filename"] == "sample.mp4"
+
+    def test_scan_is_pollable_after_upload(self, client, tiny_video):
+        r = _upload(client, "sample.mp4", tiny_video.read_bytes())
+        scan_id = r.json()["id"]
+
+        poll = client.get(f"/api/scans/{scan_id}")
+        assert poll.status_code == 200
+        assert poll.json()["id"] == scan_id
+        assert poll.json()["status"] in ("queued", "running", "done")
+
+    def test_video_file_is_stored(self, client, tiny_video, app):
+        r = _upload(client, "sample.mp4", tiny_video.read_bytes())
+        scan_id = r.json()["id"]
+        stored = list((app.state.settings.storage_dir / scan_id).glob("video*"))
+        assert len(stored) == 1, "exactly one stored video per scan"
+        assert stored[0].stat().st_size == tiny_video.stat().st_size
+
+    def test_health_endpoint(self, client):
+        r = client.get("/api/health")
+        assert r.status_code == 200
+        assert r.json()["status"] == "ok"
+
+
+# --------------------------------------------------------------------------- #
+# T2 — a renamed executable must be rejected
+# --------------------------------------------------------------------------- #
+class TestWrongType:
+    def test_exe_renamed_mp4_is_400(self, client):
+        """The extension says .mp4; only probing the bytes says otherwise."""
+        fake = b"MZ" + b"\x90" * 64 + b"This is not a video at all." * 8
+        r = _upload(client, "totally_a_video.mp4", fake)
+        assert r.status_code == 400, r.text
+        detail = r.json()["detail"].lower()
+        assert "not a readable video" in detail or "video stream" in detail
+
+    def test_rejected_bytes_are_kept_as_evidence(self, client, app):
+        """We record our failures rather than deleting them."""
+        fake = b"MZ" + b"\x00" * 128
+        r = _upload(client, "malware.mp4", fake)
+        assert r.status_code == 400
+        rejected = app.state.settings.storage_dir / "rejected"
+        assert rejected.exists(), "rejected uploads must be preserved"
+        assert any(rejected.iterdir())
+
+    def test_wrong_extension_is_400(self, client):
+        r = _upload(client, "notes.txt", b"hello")
+        assert r.status_code == 400
+        assert ".txt" in r.json()["detail"]
+
+    def test_no_extension_is_400(self, client):
+        r = _upload(client, "README", b"hello")
+        assert r.status_code == 400
+        assert "extension" in r.json()["detail"]
+
+
+# --------------------------------------------------------------------------- #
+# T3 — oversized uploads
+# --------------------------------------------------------------------------- #
+class TestOversize:
+    def test_limit_is_enforced_with_413(self, tmp_path):
+        """Tested against a small limit so the test does not have to write
+        100 MB — the code path is identical."""
+        app = create_app(Settings(storage_dir=tmp_path / "s",
+                                  max_upload_bytes=1024,
+                                  run_analysis=False))
+        c = TestClient(app)
+        r = _upload(c, "big.mp4", b"x" * 4096)
+        assert r.status_code == 413, r.text
+
+    def test_at_the_limit_is_accepted(self, tmp_path):
+        app = create_app(Settings(storage_dir=tmp_path / "s",
+                                  max_upload_bytes=1024,
+                                  run_analysis=False))
+        c = TestClient(app)
+        # exactly at the limit, one byte over is not
+        r = c.post("/api/scans",
+                   files={"video": ("ok.mp4", b"x" * 1024, "video/mp4")})
+        assert r.status_code in (202, 400), r.text
+
+    def test_real_constant_is_100mb(self):
+        assert MAX_UPLOAD_BYTES == 100 * 1024 * 1024
+
+    def test_check_size_raises_413(self):
+        with pytest.raises(UploadRejected) as exc:
+            check_size(MAX_UPLOAD_BYTES + 1)
+        assert exc.value.status == 413
+
+
+# --------------------------------------------------------------------------- #
+# T4 — unknown scan
+# --------------------------------------------------------------------------- #
+class TestUnknownScan:
+    def test_status_is_404(self, client):
+        assert client.get("/api/scans/nope").status_code == 404
+
+    def test_results_is_404(self, client):
+        assert client.get("/api/scans/nope/results").status_code == 404
+
+    def test_404_message_names_the_id(self, client):
+        detail = client.get("/api/scans/xyz").json()["detail"]
+        assert "xyz" in detail
+
+
+# --------------------------------------------------------------------------- #
+# T5 — status transitions are monotonic
+# --------------------------------------------------------------------------- #
+class TestStatusMachine:
+    def test_happy_path_is_monotonic(self):
+        store = JobStore()
+        store.create(ScanJob(id="a", filename="v.mp4", video_path="/v.mp4"))
+        seen = [store.get("a").status]
+        store.transition("a", "running")
+        seen.append(store.get("a").status)
+        store.set_result("a", {"verdict": "real"})
+        seen.append(store.get("a").status)
+
+        assert seen == ["queued", "running", "done"]
+
+    def test_cannot_go_backwards(self):
+        store = JobStore()
+        store.create(ScanJob(id="a", filename="v.mp4", video_path="/v.mp4"))
+        store.transition("a", "running")
+        with pytest.raises(IllegalTransition):
+            store.transition("a", "queued")
+
+    def test_done_is_terminal(self):
+        store = JobStore()
+        store.create(ScanJob(id="a", filename="v.mp4", video_path="/v.mp4"))
+        store.transition("a", "running")
+        store.set_result("a", {})
+        for bad in ("queued", "running", "failed"):
+            with pytest.raises(IllegalTransition):
+                store.transition("a", bad)
+
+    def test_failed_is_terminal(self):
+        store = JobStore()
+        store.create(ScanJob(id="a", filename="v.mp4", video_path="/v.mp4"))
+        store.transition("a", "running")
+        store.transition("a", "failed", error="boom")
+        with pytest.raises(IllegalTransition):
+            store.transition("a", "done")
+
+    def test_cannot_skip_running_to_done(self):
+        """A result must not be attachable before the work started."""
+        store = JobStore()
+        store.create(ScanJob(id="a", filename="v.mp4", video_path="/v.mp4"))
+        with pytest.raises(IllegalTransition):
+            store.set_result("a", {})
+
+    def test_results_endpoint_conflicts_while_not_done(self, client, tiny_video):
+        """409, not 400: the request is fine, the STATE is not ready."""
+        scan_id = _upload(client, "s.mp4", tiny_video.read_bytes()).json()["id"]
+        r = client.get(f"/api/scans/{scan_id}/results")
+        assert r.status_code == 409
+        assert "not finished" in r.json()["detail"]
+
+    def test_results_endpoint_serves_a_finished_scan(self, client, app):
+        store = app.state.jobs
+        store.create(ScanJob(id="z", filename="v.mp4", video_path="/v.mp4"))
+        store.transition("z", "running")
+        store.set_result("z", {"verdict": "fake", "video_score": 0.9})
+
+        r = client.get("/api/scans/z/results")
+        assert r.status_code == 200
+        assert r.json()["verdict"] == "fake"
+
+    def test_results_endpoint_reports_failure(self, client, app):
+        store = app.state.jobs
+        store.create(ScanJob(id="f", filename="v.mp4", video_path="/v.mp4"))
+        store.transition("f", "running")
+        store.transition("f", "failed", error="no face found")
+
+        r = client.get("/api/scans/f/results")
+        assert r.status_code == 409
+        assert "no face found" in r.json()["detail"]
+
+
+# --------------------------------------------------------------------------- #
+# T6 — concurrent uploads stay isolated
+# --------------------------------------------------------------------------- #
+class TestConcurrency:
+    def test_three_concurrent_uploads_get_their_own_dirs(self, client, app,
+                                                         tiny_video):
+        """Each upload must land in its own directory — a shared one would
+        mean one scan overwriting another's video (and results)."""
+        payload = tiny_video.read_bytes()
+        results: list = []
+        errors: list = []
+
+        def post():
+            try:
+                results.append(_upload(client, "same_name.mp4", payload))
+            except Exception as exc:      # noqa: BLE001
+                errors.append(exc)
+
+        threads = [threading.Thread(target=post) for _ in range(3)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=60)
+
+        assert not errors, errors
+        assert len(results) == 3, [r.status_code for r in results]
+        assert all(r.status_code == 202 for r in results), \
+            [r.text for r in results]
+
+        ids = {r.json()["id"] for r in results}
+        assert len(ids) == 3, "scan ids must be unique"
+
+        # every id has its own directory, each holding exactly one video,
+        # and all three filenames were identical
+        storage = app.state.settings.storage_dir
+        for scan_id in ids:
+            files = list((storage / scan_id).glob("video*"))
+            assert len(files) == 1, f"{scan_id} has {len(files)} videos"
+
+
+# --------------------------------------------------------------------------- #
+# T7 — Swagger renders
+# --------------------------------------------------------------------------- #
+class TestDocs:
+    def test_swagger_ui_renders(self, client):
+        r = client.get("/docs")
+        assert r.status_code == 200
+        assert "swagger" in r.text.lower()
+
+    def test_openapi_schema_lists_the_contract(self, client):
+        r = client.get("/openapi.json")
+        assert r.status_code == 200
+        paths = r.json()["paths"]
+        for expected in ("/api/scans", "/api/scans/{scan_id}",
+                         "/api/scans/{scan_id}/results"):
+            assert expected in paths, f"missing {expected} from the schema"
+
+
+# --------------------------------------------------------------------------- #
+# validation unit tests (task 1.5.2)
+# --------------------------------------------------------------------------- #
+class TestValidation:
+    @pytest.mark.parametrize("ext", [".mp4", ".MP4", ".mov", ".mkv", ".webm"])
+    def test_accepted_extensions(self, ext):
+        assert check_extension(f"clip{ext}") == ext.lower()
+
+    @pytest.mark.parametrize("ext", [".exe", ".txt", ".zip", ".py"])
+    def test_rejected_extensions(self, ext):
+        with pytest.raises(UploadRejected) as exc:
+            check_extension(f"clip{ext}")
+        assert exc.value.status == 400
+
+    def test_validate_upload_returns_extension(self):
+        assert validate_upload("a.mp4", 10) == ".mp4"
+
+    def test_probe_rejects_non_video_bytes(self, tmp_path):
+        p = tmp_path / "notvideo.mp4"
+        p.write_bytes(b"MZ" + b"\x00" * 512)
+        with pytest.raises(UploadRejected) as exc:
+            probe_video(p)
+        assert exc.value.status == 400
+
+    def test_probe_accepts_a_real_video(self, tiny_video):
+        info = probe_video(tiny_video)
+        assert info.get("format_name")

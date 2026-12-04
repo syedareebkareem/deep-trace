@@ -856,6 +856,8 @@ Each contains: gate checklist, test-run outputs, known issues, both members' sig
 | Date | Change | By |
 |---|---|---|
 | 2026-12-02 | Initial plan created: V1/V2/V3 with 19 phases, 12-week calendar, test gates | AI assistant |
+| 2026-12-02 | *Deviation, recorded late:* work went **P1.4 → P2.1** (19:41 → 20:23 the same evening). **P1.5, P1.6 and P1.7 were never started.** No decision to skip them was made or logged at the time — it was drift: every P2.1 batch was self-contained and could be turned green by one person running `pytest`, whereas the P1.5–P1.7 gates are human-facing (curl/Swagger, a browser demo, two members) and no automated test could fail on them. `evidence/TIMELINE.md` recorded them as "not started" on day one and was never revisited. | AI assistant |
+| 2026-12-04 | **Correction, by user decision:** complete **P1 fully (P1.5 → P1.6 → P1.7)** with a proper GUI, and **pause P2 at a safe checkpoint** — B6 training finishes, its checkpoint is downloaded and evaluated, then P2 stops before P2.2. Rationale: P2.2–P2.7 all build *on the UI and PDF* (Grad-CAM in UI, timeline in UI, forensic PDF v2), so doing them first means building them twice. | User + AI assistant |
 | | *Future changes logged here* | |
 
 ---
