@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Dark theme is the DEFAULT for this product, not an afterthought:
+   forensic tools are read in dim rooms and on projector screens, and
+   a light UI at full brightness washes out the score charts. Tailwind
+   v4 needs no config file - this is the whole stylesheet. */

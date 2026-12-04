@@ -33,6 +33,11 @@ __pycache__/
 venv/
 env/
 
+# Node / frontend (Phase P1.6) - node_modules is ~200MB of downloaded
+# packages; package-lock.json IS committed so installs are reproducible
+frontend/node_modules/
+frontend/dist/
+
 # Model weights & training artifacts (downloaded, not committed — plan §repo layout)
 models/
 *.pt
