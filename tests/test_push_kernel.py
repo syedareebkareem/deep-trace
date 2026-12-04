@@ -179,6 +179,30 @@ class TestAssemble:
         with pytest.raises(AssertionError, match="changed shape"):
             push_kernel.assemble("smoke")
 
+    def test_full_and_smoke_differ_in_exactly_one_line(self, kernel_build):
+        """The whole point of the smoke batch: prove the plumbing on a
+        cheap run, then train for real from the SAME source. If the two
+        assembled notebooks ever differ in more than the SMOKE flag, the
+        smoke test is no longer testing what the full run will do.
+
+        Verified by hand after `build` + `build --smoke`; this makes it
+        impossible to regress.
+        """
+        full, _ = push_kernel.assemble("full")
+        smoke, _ = push_kernel.assemble("smoke")
+
+        def cells(folder):
+            nb = json.loads((folder / push_kernel.CODE_FILE)
+                            .read_text("utf-8"))
+            return ["".join(c["source"]) for c in nb["cells"]]
+
+        a, b = cells(full), cells(smoke)
+        assert len(a) == len(b), "cell counts differ"
+        differing = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        assert differing == [2], (
+            f"full and smoke differ in cells {differing}, expected only "
+            f"cell 2 (the SMOKE flag)")
+
     def test_output_is_valid_json_notebook(self, kernel_build):
         folder, _ = push_kernel.assemble("smoke")
         nb = json.loads((folder / push_kernel.CODE_FILE).read_text("utf-8"))
