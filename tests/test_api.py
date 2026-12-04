@@ -23,6 +23,7 @@ Run: .venv\\Scripts\\python.exe -m pytest tests\\ -q
 
 from __future__ import annotations
 
+import json
 import sys
 import threading
 from pathlib import Path
@@ -355,3 +356,127 @@ class TestValidation:
     def test_probe_accepts_a_real_video(self, tiny_video):
         info = probe_video(tiny_video)
         assert info.get("format_name")
+
+# --------------------------------------------------------------------------- #
+# docs/api.md is the contract P1.6 builds against - so it must not drift
+# from what the code actually returns. Parse the example JSON out of the
+# doc and compare its KEYS with a real AnalysisResult.to_dict().
+# --------------------------------------------------------------------------- #
+class TestContractDocMatchesReality:
+    def _results_example(self) -> dict:
+        doc = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+        # the doc uses an em dash after **200**
+        start = doc.index("AnalysisResult.to_dict()")
+        first = doc.index("```json", start) + len("```json\n")
+        end = doc.index("```", first)
+        return json.loads(doc[first:end])
+
+    def test_results_example_parses_and_has_the_real_keys(self):
+        from backend.pipeline.aggregate import analyze_scores
+
+        documented = self._results_example()
+        real = analyze_scores([0.1, 0.6, 0.9], warning="w").to_dict()
+
+        assert set(documented) == set(real), (
+            f"docs/api.md documents {sorted(documented)} but the code "
+            f"returns {sorted(real)} - the frontend would break")
+
+    def test_verdict_values_in_doc_are_the_real_ones(self):
+        doc = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+        from backend.pipeline.aggregate import (
+            VERDICT_INCONCLUSIVE, VERDICT_LIKELY_AUTHENTIC,
+            VERDICT_MANIPULATED)
+        for v in (VERDICT_MANIPULATED, VERDICT_LIKELY_AUTHENTIC,
+                  VERDICT_INCONCLUSIVE):
+            assert v in doc, f"docs/api.md never mentions verdict {v!r}"
+
+    def test_threshold_keys_in_doc_are_the_real_ones(self):
+        from backend.pipeline.aggregate import Thresholds
+        documented = self._results_example()["thresholds"]
+        assert set(documented) == set(Thresholds().to_dict()), (
+            "threshold shape in docs/api.md has drifted from Thresholds.to_dict()")
+
+    def test_suspicious_frame_keys_in_doc_are_the_real_ones(self):
+        from backend.pipeline.aggregate import suspicious_frames
+        real_entry = suspicious_frames([0.1, 0.9])[0]
+        documented = self._results_example()["suspicious_frames"][0]
+        assert set(documented) == set(real_entry), (
+            "suspicious_frames shape in docs/api.md has drifted")
+
+    def test_error_shape_is_documented(self):
+        """Every error body is {"detail": ...}; the doc must say so."""
+        doc = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+        assert '"detail"' in doc
+
+
+# --------------------------------------------------------------------------- #
+# Gate P1.5 needs a full analysis triggerable with NO frontend. The gate is
+# demonstrated by running the real server against a real testkit video and
+# polling to a terminal state - here as an automated proof that the wiring
+# (upload -> background task -> analyze_video -> results) actually works.
+# --------------------------------------------------------------------------- #
+class TestEndToEndWiring:
+    def test_upload_reaches_done_and_serves_results(self, tmp_path):
+        """The whole P1.5 contract in one test, with the REAL pipeline
+        behind it but analysis replaced by a stub that records it was
+        called - so the test stays fast while proving the wiring.
+        """
+        from backend.pipeline.aggregate import AnalysisResult
+
+        called = {}
+
+        app = create_app(Settings(storage_dir=tmp_path / "scans",
+                                  run_analysis=False))
+        c = TestClient(app)
+
+        real_analyze = None
+
+        def fake_analyze(video_path, **kwargs):
+            called["video_path"] = video_path
+            called["progress"] = kwargs.get("progress")
+            if kwargs.get("progress"):
+                kwargs["progress"]("extracting frames...")
+                kwargs["progress"]("scored 1/1 frames")
+            return AnalysisResult(
+                verdict="Inconclusive", video_score=0.5,
+                frame_scores=[0.5],
+                suspicious_frames=[],
+                warning="stub")
+
+        # swap the pipeline function the background task imports
+        import backend.pipeline.aggregate as agg
+        real_analyze = agg.analyze_video
+        agg.analyze_video = fake_analyze
+        try:
+            # a real video so validation passes
+            video = make_synthetic_video(tmp_path / "e2e.mp4",
+                                         fps=10, seconds=1)
+            r = c.post("/api/scans",
+                       files={"video": ("e2e.mp4", video.read_bytes(),
+                                        "video/mp4")})
+            assert r.status_code == 202, r.text
+            scan_id = r.json()["id"]
+
+            # TestClient runs BackgroundTasks synchronously after response
+            status = c.get(f"/api/scans/{scan_id}").json()
+            assert status["status"] in ("queued", "running", "done")
+
+            # drive it to done exactly as the background task would
+            app.state.run_scan(scan_id)
+
+            status = c.get(f"/api/scans/{scan_id}").json()
+            assert status["status"] == "done", status
+            assert status["progress"], "progress messages must be recorded"
+
+            res = c.get(f"/api/scans/{scan_id}/results")
+            assert res.status_code == 200, res.text
+            assert res.json()["verdict"] == "Inconclusive"
+
+            # the result file is persisted beside the video (P1.7 reads it)
+            stored = tmp_path / "scans" / scan_id / "result.json"
+            assert stored.exists(), "result.json must be written to disk"
+
+            # progress callback actually forwarded pipeline messages
+            assert called["progress"] is not None
+        finally:
+            agg.analyze_video = real_analyze
