@@ -215,6 +215,98 @@ epoch took 84 s, run 4's took 42 s), so the pessimistic case is ~15 h —
 
 ---
 
-## Run 5 — pending
+## Run 5 — **COMPLETE** (87.7 s) — `NUM_WORKERS=4` + safety net verified
 
-*(NUM_WORKERS=4 + safety-net save; updated once the run completes)*
+```
+smoke test OK — batch (64, 3, 299, 299), loss 0.6719
+phase1 epoch 1/1  train loss 0.6305 acc 0.6953 (5s)   | val loss 0.7245 acc 0.4941 (11s) | 16s
+phase 2 batch size: 32 (phase 1 used 64)
+phase2 epoch 1/1* train loss 0.2667 acc 0.9492 (15s)  | val loss 0.8752 acc 0.5781 (5s)  | lr 0.000100 | 20s
+saved: deeptrace_xception_smoke.pt (83.6 MB)
+architecture + provenance OK — infer.py will accept this checkpoint
+P(fake)    : 0.4144
+```
+
+### Effect of `NUM_WORKERS` 2 → 4
+
+| | run 4 (2 workers) | run 5 (4 workers) |
+|---|---|---|
+| phase 1 epoch | 42 s (train 15 s) | **16 s (train 5 s)** |
+| phase 2 epoch | 20 s (train 15 s) | 20 s (train 15 s) |
+| whole notebook | 134 s | **87.7 s** |
+
+Phase 1 — which was data-bound — went **3× faster**. Phase 2 did not move,
+because it is now **compute-bound**: forward-only runs at 102 img/s and
+forward+backward at 34 img/s, a ratio of exactly 3×, which is the textbook
+expectation that backpropagation costs about twice the forward pass. The
+pipeline is now limited by the GPU rather than the FUSE mount, which is
+the healthy state.
+
+### Revised B6 projection (full 33,508-crop train set)
+
+| Phase | Rate | Per epoch | × epochs | Total |
+|---|---|---|---|---|
+| 1 (batch 64, head only) | 102 img/s | 400 s | 5 | **33 min** |
+| 2 (batch 32, full net) | 34 img/s | 1,057 s | 20 | **5.9 h** |
+
+**≈ 6.4 h worst case** — no early stopping assumed — against Kaggle's
+12 h session limit. With `PATIENCE = 5` the realistic figure is lower.
+The safety net below covers the remainder of the risk.
+
+### Safety net — verified live
+
+The kernel's output listing contained **both** files:
+
+```
+_list\best_so_far.pt
+_list\deeptrace-xception-smoke.log
+_list\deeptrace_xception_smoke.pt
+```
+
+`best_so_far.pt` was written inside `if improved:` during phase 2 and
+passes `infer.py`'s honesty gate:
+
+```json
+{
+  "dataset": "FaceForensics++ c23, 700 real + 700 fake subset ...",
+  "trained_at": "2026-12-04T02:23:54+00:00",
+  "epochs": 2,
+  "val_accuracy": 0.578125,
+  "notes": "INTERMEDIATE save at phase 2 epoch 1 - training may not
+            have completed. The finished artifact is
+            deeptrace_xception_v1.pt."
+}
+```
+
+So a session cut off at the 12-hour limit still leaves a model we can use,
+and its notes make clear it is not the finished artifact.
+
+### `download` subcommand — verified live
+
+```
+downloading checkpoint — variant: smoke
+  staged    : data\training\kernel_output\smoke\deeptrace_xception_smoke.pt (83.6 MB)
+  saved     : models\deeptrace_xception_smoke.pt (83.6 MB)
+  gate      : PASSED — infer.py will accept this checkpoint
+```
+
+Fetch → validate through `FramePredictor.from_checkpoint` → only then copy
+into `models/`. This is the exact path B6 will use for
+`deeptrace_xception_v1.pt`.
+
+---
+
+## Verdict
+
+**B5 complete.** The pipeline is proven on a real T4 from unpack through
+to a probability out of `predict_crop`. Three real bugs were found and
+fixed before any quota was spent on full training:
+
+1. `total_mem` → `total_memory` (30 s in)
+2. `set_phase` matched `head*` but timm's layer is `fc` → **0** trainable parameters (33 s in)
+3. phase 2 OOM at batch 64 → batch 32 (157 s in)
+
+plus a data bottleneck worth 3× in throughput. Every failure is recorded
+above with its log excerpt and its fix.
+
+**Ready for B6.**
