@@ -248,7 +248,37 @@ frame scores (same keys as section 4).
 
 ---
 
-## 6. Typical client flow
+## 6. `GET /api/scans/{id}/report` — forensic PDF (P1.7, task 1.7.4)
+
+Downloads a PDF report for a **finished** scan. Built on demand from
+the stored result — a derived view, never a second source of truth, so
+a regenerated report cannot disagree with the result it came from.
+
+```powershell
+curl -OJ http://localhost:8000/api/scans/a1b2c3d4e5f60718/report
+```
+
+**200** — `application/pdf`, saved as `deeptrace_<id>.pdf`
+(`Content-Disposition` carries the filename).
+
+Contents (task 1.7.3): verdict + video score, video info (file, scan
+id, analysed at, frames scored/no-face, method, thresholds), the **top
+10** suspicious frames each with its `reason`, the model `warning`
+whenever the result carries one, and a standing disclaimer that the
+analysis is visual-only and a verdict is evidence, not proof.
+
+| Status | When |
+|---|---|
+| `409` | scan is `queued`/`running` → `{"detail": "Scan is running — no report available."}` |
+| `409` | scan `failed` → `{"detail": "Scan failed: <error>"}` |
+| `404` | unknown id |
+
+> **Why no report for unfinished scans:** there is nothing forensic to
+> write yet, and a placeholder page would be a fake artefact.
+
+---
+
+## 7. Typical client flow
 
 ```
 POST /api/scans            → 202 {id, status:"queued"}
@@ -267,7 +297,7 @@ failed analysis ends in `failed`, never in an endless `running`.
 
 ---
 
-## 7. Storage layout (server-side, for reference)
+## 8. Storage layout (server-side, for reference)
 
 ```
 data/
@@ -277,6 +307,7 @@ data/
       video.mp4        ← as uploaded
       work/            ← frames + crops (pipeline workdir)
       result.json      ← result persisted beside the video (read by P1.7)
+      report.pdf       ← generated on demand by GET .../report
     rejected/
       <scan_id>_video.mp4   ← bytes of rejected uploads, kept as evidence
 ```

@@ -675,3 +675,116 @@ class TestHistoryPersistence:
         c = TestClient(self._app(tmp_path))
         assert c.get("/api/scans/nope").status_code == 404
         assert c.get("/api/scans/nope/results").status_code == 404
+
+
+# --------------------------------------------------------------------------- #
+# P1.7 / task 1.7.4 - GET /api/scans/{id}/report (PDF download)
+# --------------------------------------------------------------------------- #
+class TestReportEndpoint:
+    @staticmethod
+    def _app(tmp_path):
+        return create_app(Settings(storage_dir=tmp_path / "scans",
+                                   run_analysis=False))
+
+    @staticmethod
+    def _done_scan(tmp_path, tiny_video):
+        """Upload + drive to done; returns (client, scan_id)."""
+        from backend.pipeline.aggregate import AnalysisResult
+        import backend.pipeline.aggregate as agg
+
+        app = TestReportEndpoint._app(tmp_path)
+        c = TestClient(app)
+        r = c.post("/api/scans",
+                   files={"video": ("clip.mp4", tiny_video.read_bytes(),
+                                    "video/mp4")})
+        assert r.status_code == 202, r.text
+        scan_id = r.json()["id"]
+
+        real = agg.analyze_video
+        agg.analyze_video = lambda *a, **k: AnalysisResult(
+            verdict="Inconclusive", video_score=0.5,
+            frame_scores=[0.5, 0.6],
+            suspicious_frames=[{"frame_index": 1, "score": 0.6,
+                                "above_threshold": False,
+                                "in_top_decile": True,
+                                "reason": "top 10% of this video's frames"}],
+            warning="Model is UNTRAINED - scores are not detections.")
+        try:
+            app.state.run_scan(scan_id)
+        finally:
+            agg.analyze_video = real
+        return c, scan_id
+
+    def test_report_downloads_for_a_finished_scan(self, tmp_path, tiny_video):
+        from pypdf import PdfReader
+
+        c, scan_id = self._done_scan(tmp_path, tiny_video)
+        r = c.get(f"/api/scans/{scan_id}/report")
+        assert r.status_code == 200, r.text
+        assert r.headers["content-type"] == "application/pdf"
+        assert scan_id in r.headers["content-disposition"]
+        # the bytes really are a parseable PDF, not just a header
+        pdf = tmp_path / "dl.pdf"
+        pdf.write_bytes(r.content)
+        assert pdf.read_bytes()[:5] == b"%PDF-"
+        text = "\n".join((p.extract_text() or "")
+                         for p in PdfReader(str(pdf)).pages)
+        assert "Inconclusive" in text
+        assert "clip.mp4" in text
+
+    def test_report_survives_a_restart(self, tmp_path, tiny_video):
+        """History row exists -> report still builds after 'restart'."""
+        from pypdf import PdfReader
+
+        c, scan_id = self._done_scan(tmp_path, tiny_video)
+        c2 = TestClient(self._app(tmp_path))     # fresh app, empty jobs
+        assert c2.get("/api/history").json()["count"] == 1
+
+        r = c2.get(f"/api/scans/{scan_id}/report")
+        assert r.status_code == 200, r.text
+        pdf = tmp_path / "dl2.pdf"
+        pdf.write_bytes(r.content)
+        text = "\n".join((p.extract_text() or "")
+                         for p in PdfReader(str(pdf)).pages)
+        assert "Inconclusive" in text
+
+    def test_queued_scan_is_409_not_a_fake_report(self, tmp_path, tiny_video):
+        c = TestClient(self._app(tmp_path))
+        r = c.post("/api/scans",
+                   files={"video": ("clip.mp4", tiny_video.read_bytes(),
+                                    "video/mp4")})
+        scan_id = r.json()["id"]
+        rep = c.get(f"/api/scans/{scan_id}/report")
+        assert rep.status_code == 409
+        assert "no report available" in rep.json()["detail"]
+
+    def test_failed_scan_is_409_with_the_error(self, tmp_path, tiny_video):
+        from backend.pipeline.aggregate import AnalysisResult
+        import backend.pipeline.aggregate as agg
+
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        r = c.post("/api/scans",
+                   files={"video": ("clip.mp4", tiny_video.read_bytes(),
+                                    "video/mp4")})
+        scan_id = r.json()["id"]
+
+        real = agg.analyze_video
+
+        def boom(*a, **k):
+            raise RuntimeError("pipeline exploded")
+        agg.analyze_video = boom
+        try:
+            app.state.run_scan(scan_id)
+        finally:
+            agg.analyze_video = real
+
+        rep = c.get(f"/api/scans/{scan_id}/report")
+        assert rep.status_code == 409
+        assert "pipeline exploded" in rep.json()["detail"]
+
+    def test_unknown_scan_report_is_404(self, tmp_path):
+        c = TestClient(self._app(tmp_path))
+        r = c.get("/api/scans/nope/report")
+        assert r.status_code == 404
+        assert "nope" in r.json()["detail"]

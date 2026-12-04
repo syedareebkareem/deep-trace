@@ -31,7 +31,7 @@ from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -370,6 +370,66 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "scans": [_scan_row_to_dict(r) for r in rows],
             "count": len(rows),
         }
+
+    @app.get("/api/scans/{scan_id}/report")
+    def get_report(scan_id: str):
+        """Forensic PDF for a FINISHED scan (task 1.7.4).
+
+        Only `done` scans get a report: there is nothing forensic to
+        write about a queued or failed analysis, and inventing a
+        placeholder would be exactly the kind of fake artefact this
+        project refuses to produce. 409 keeps the contract consistent
+        with /results (state problem, not request problem).
+
+        Built on demand rather than stored: the PDF is derived data —
+        the DB row and result.json are the record, the report is a view
+        of them, so a regenerated report can never disagree with the
+        result it came from.
+        """
+        from backend.report import build_report
+
+        job = app.state.jobs.get(scan_id)
+        row = app.state.db.get_scan(scan_id)
+        if job is None and row is None:
+            raise HTTPException(
+                status_code=404, detail=f"Unknown scan: {scan_id}")
+
+        status = job.status if job is not None else row["status"]
+        if status != "done":
+            detail = (f"Scan is {status} — no report available."
+                      if status != "failed"
+                      else f"Scan failed: {row['error'] if row else job.error}")
+            raise HTTPException(status_code=409, detail=detail)
+
+        # the payload: live result if we have it, else the persisted copy
+        if job is not None and job.result is not None:
+            result = job.result
+            filename = job.filename
+            analysed_at = job.updated_at
+        else:
+            stored = st.scan_dir(scan_id) / "result.json"
+            if stored.exists():
+                import json
+                result = json.loads(stored.read_text(encoding="utf-8"))
+            else:
+                row["_frame_scores"] = app.state.db.get_frame_scores(scan_id)
+                result = _result_from_row(row)
+            filename = row["filename"]
+            analysed_at = row["updated_at"]
+
+        pdf = build_report(
+            result,
+            {"filename": filename, "scan_id": scan_id,
+             "analysed_at": (row or job.__dict__)["updated_at"]
+             if row else job.updated_at},
+            st.scan_dir(scan_id) / "report.pdf",
+        )
+        # download attribute = the browser saves it instead of navigating
+        return FileResponse(
+            pdf,
+            media_type="application/pdf",
+            filename=f"deeptrace_{scan_id}.pdf",
+        )
 
     return app
 
