@@ -1,0 +1,93 @@
+{
+  "checkpoint": "models\\deeptrace_xception_v1.pt",
+  "checkpoint_provenance": {
+    "dataset": "FaceForensics++ c23, 700 real + 700 fake subset (train crops only; split inherited from ffpp_c23_split.json)",
+    "epochs": 12,
+    "notes": "Xception (legacy_xception) fine-tuned in two phases: head only at 1e-3, then full network at 1e-4 with early stopping. Preprocessing mean=std=0.5, 299x299, matching infer.py exactly. IN-DOMAIN numbers on FF++ \u2014 identities can cross splits, so this does not measure unseen-identity generalisation.",
+    "train_samples": 33508,
+    "trained_at": "2026-12-04T05:24:43+00:00",
+    "val_accuracy": 0.858531,
+    "val_auc": null
+  },
+  "checkpoint_sha256": "sha256:a0b80eab1c5ac1e14f50830ad7ee260e67b724bf99016fa68b6574a34e994e43",
+  "elapsed_seconds": 4085.05,
+  "evaluated_at_utc": "2026-12-05T02:09:39+00:00",
+  "git": {
+    "branch": "main",
+    "commit": "69713cba045fa9c1300516e9e6abf4db94cb33c3",
+    "dirty": "no",
+    "short": "69713cba045f"
+  },
+  "metrics": {
+    "accuracy": 0.8205712753117875,
+    "confusion_matrix": {
+      "fn": 552,
+      "fp": 786,
+      "tn": 2874,
+      "total": 7457,
+      "tp": 3245
+    },
+    "f1": 0.8290751149718958,
+    "fn": 552,
+    "fp": 786,
+    "labels": {
+      "0": "real",
+      "1": "fake"
+    },
+    "n_samples": 7457,
+    "precision": 0.8050111634830067,
+    "recall": 0.8546220700553068,
+    "roc_auc": 0.912555353593792,
+    "threshold": 0.5,
+    "tn": 2874,
+    "tp": 3245,
+    "zero_division": []
+  },
+  "metrics_pretty": "samples      : 7457\nthreshold    : 0.5000\naccuracy     : 0.8206\nprecision    : 0.8050\nrecall       : 0.8546\nf1           : 0.8291\nroc_auc      : 0.9126\n\nconfusion matrix (rows = actual, cols = predicted)\n                 pred_real  pred_fake\n  actual_real        2874       786\n  actual_fake         552      3245",
+  "model": {
+    "architecture": "legacy_xception",
+    "input_size": 299,
+    "labels": [
+      "real",
+      "fake"
+    ],
+    "normalize_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "normalize_std": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "n_crops": 7457,
+  "phase": "P2.1",
+  "score_summary": {
+    "fake": {
+      "max_score": 1.0,
+      "mean_score": 0.8449457469019777,
+      "min_score": 6.906850103405304e-06,
+      "n": 3797
+    },
+    "real": {
+      "max_score": 0.9999969005584717,
+      "mean_score": 0.22067566212598372,
+      "min_score": 5.012091297551535e-10,
+      "n": 3660
+    }
+  },
+  "split": "test",
+  "task": "2.1.6",
+  "threshold": 0.5,
+  "threshold_note": "default 0.5; NOT yet calibrated (task 1.4.4 open)",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}
