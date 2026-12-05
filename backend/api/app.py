@@ -431,6 +431,51 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             filename=f"deeptrace_{scan_id}.pdf",
         )
 
+    @app.delete("/api/scans/{scan_id}")
+    def delete_scan(scan_id: str) -> dict:
+        """Remove a scan: DB row AND its files on disk (plan test T4).
+
+        T4 asks for exactly this and for NO ORPHANS, so the order is
+        deliberate:
+
+          1. refuse anything still queued/running (409) — the worker is
+             writing into that directory right now; deleting it mid-run
+             would crash the analysis and lose the scan anyway
+          2. delete the FILES first — if this fails we abort with the row
+             still intact, so history never lists a scan whose evidence
+             is gone (a missing-files row is the worse orphan: it looks
+             re-openable and isn't)
+          3. then the DB row, then the live registry entry
+
+        Unknown id is 404, consistent with every other scan route.
+        """
+        job = app.state.jobs.get(scan_id)
+        row = app.state.db.get_scan(scan_id)
+        if job is None and row is None:
+            raise HTTPException(
+                status_code=404, detail=f"Unknown scan: {scan_id}")
+
+        status = job.status if job is not None else row["status"]
+        if status in ("queued", "running"):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Scan is {status} — wait for it to finish "
+                       "before deleting it.")
+
+        scan_dir = st.scan_dir(scan_id)
+        if scan_dir.exists():
+            try:
+                shutil.rmtree(scan_dir)
+            except OSError as exc:
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Could not remove files for {scan_id}: {exc}. "
+                           "The scan was NOT deleted.") from exc
+
+        app.state.db.delete_scan(scan_id)
+        app.state.jobs.remove(scan_id)   # no-op after a restart (T4 path)
+        return {"deleted": scan_id, "files_removed": True}
+
     return app
 
 

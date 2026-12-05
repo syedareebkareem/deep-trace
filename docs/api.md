@@ -262,10 +262,12 @@ curl -OJ http://localhost:8000/api/scans/a1b2c3d4e5f60718/report
 (`Content-Disposition` carries the filename).
 
 Contents (task 1.7.3): verdict + video score, video info (file, scan
-id, analysed at, frames scored/no-face, method, thresholds), the **top
-10** suspicious frames each with its `reason`, the model `warning`
-whenever the result carries one, and a standing disclaimer that the
-analysis is visual-only and a verdict is evidence, not proof.
+id, analysed at, frames scored/no-face, method, thresholds), the
+**frame-score chart** (one bar per sampled frame, colour-coded by the
+verdict thresholds — this is the report's embedded image, plan test
+T2), the **top 10** suspicious frames each with its `reason`, the model
+`warning` whenever the result carries one, and a standing disclaimer
+that the analysis is visual-only and a verdict is evidence, not proof.
 
 | Status | When |
 |---|---|
@@ -278,7 +280,36 @@ analysis is visual-only and a verdict is evidence, not proof.
 
 ---
 
-## 7. Typical client flow
+## 7. `DELETE /api/scans/{id}` — remove a scan (P1.7, plan test T4)
+
+Deletes a finished scan **completely**: the SQLite row (with its
+`frame_scores`, via `ON DELETE CASCADE`) *and* `data/scans/<id>/` on
+disk. Nothing is left behind in either place — no orphans in the DB,
+no directories without a record.
+
+```powershell
+curl -X DELETE http://localhost:8000/api/scans/a1b2c3d4e5f60718
+```
+
+**200**
+
+```json
+{"deleted": "a1b2c3d4e5f60718", "files_removed": true}
+```
+
+| Status | When |
+|---|---|
+| `409` | scan is `queued`/`running` → `{"detail": "Scan is running — wait for it to finish before deleting it."}` (the worker is writing into that directory right now) |
+| `404` | unknown id (deleting twice: first `200`, second `404`) |
+| `500` | files could not be removed → the scan is **not** deleted (the row stays, so history never lists a scan whose evidence is gone) |
+
+Order of operations is part of the contract: **files first, row
+second**, so a failure can only ever leave files-without-a-row (retry-
+able), never a row pointing at deleted evidence.
+
+---
+
+## 8. Typical client flow
 
 ```
 POST /api/scans            → 202 {id, status:"queued"}
@@ -297,7 +328,7 @@ failed analysis ends in `failed`, never in an endless `running`.
 
 ---
 
-## 8. Storage layout (server-side, for reference)
+## 9. Storage layout (server-side, for reference)
 
 ```
 data/

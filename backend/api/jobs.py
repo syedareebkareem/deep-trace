@@ -166,3 +166,14 @@ class JobStore:
     def all(self) -> list[ScanJob]:
         with self._lock:
             return list(self._jobs.values())
+
+    def remove(self, scan_id: str) -> bool:
+        """Drop a scan from the LIVE registry (P1.7, plan test T4).
+
+        Only ever called for terminal scans — the delete endpoint refuses
+        queued/running ones first. Returns False for an unknown id, which
+        is not an error: the DB row may be the only record left (e.g.
+        after a restart), and deleting it must still succeed.
+        """
+        with self._lock:
+            return self._jobs.pop(scan_id, None) is not None

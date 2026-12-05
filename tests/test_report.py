@@ -174,6 +174,44 @@ class TestHonesty:
 
 
 # --------------------------------------------------------------------------- #
+# plan test T2: "PDF ... contains verdict text, >= 1 image, no blank pages"
+# --------------------------------------------------------------------------- #
+class TestVisualEvidence:
+    def test_report_contains_at_least_one_image(self, reader):
+        """T2's >= 1 image: the frame-score chart is a real XObject."""
+        images = [im for page in reader.pages for im in page.images]
+        assert len(images) >= 1, "PDF must embed at least one image"
+        assert len(images[0].data) > 0, "image XObject must carry bytes"
+
+    def test_chart_is_absent_only_when_there_are_no_scores(self, tmp_path):
+        """No scores -> no chart, but the report still builds (never a
+        fabricated empty chart)."""
+        result = make_result()
+        result["frame_scores"] = []
+        result["suspicious_frames"] = []
+        out = build_report(result, META, tmp_path / "noscores.pdf")
+        reader = PdfReader(str(out))
+        images = [im for page in reader.pages for im in page.images]
+        assert images == []
+        assert "Inconclusive" in all_text(reader)
+
+    def test_no_blank_pages(self, reader):
+        """Every page must carry text or an image — nothing empty."""
+        for i, page in enumerate(reader.pages):
+            has_text = bool((page.extract_text() or "").strip())
+            has_image = len(list(page.images)) > 0
+            assert has_text or has_image, f"page {i + 1} is blank"
+
+    def test_chart_renders_for_extreme_scores(self, tmp_path):
+        """All-high and all-low score arrays must not crash the drawing."""
+        for fill in (0.95, 0.05):
+            result = make_result(n_frames=12, n_flagged=0)
+            result["frame_scores"] = [fill] * 12
+            out = build_report(result, META, tmp_path / f"c{fill}.pdf")
+            assert PdfReader(str(out)).pages
+
+
+# --------------------------------------------------------------------------- #
 # edge cases
 # --------------------------------------------------------------------------- #
 class TestEdgeCases:

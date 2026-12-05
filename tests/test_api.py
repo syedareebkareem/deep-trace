@@ -788,3 +788,185 @@ class TestReportEndpoint:
         r = c.get("/api/scans/nope/report")
         assert r.status_code == 404
         assert "nope" in r.json()["detail"]
+
+
+# --------------------------------------------------------------------------- #
+# P1.7 plan test T4: "Deleting a scan removes DB row AND its files (no
+# orphans)". The endpoint refuses to delete anything still in flight, and
+# deletes FILES FIRST so a failure can never leave history pointing at
+# evidence that is gone.
+# --------------------------------------------------------------------------- #
+class TestDeleteScan:
+    @staticmethod
+    def _app(tmp_path):
+        return create_app(Settings(storage_dir=tmp_path / "scans",
+                                   run_analysis=False))
+
+    @staticmethod
+    def _upload(c, tiny_video, name="clip.mp4"):
+        r = c.post("/api/scans",
+                   files={"video": (name, tiny_video.read_bytes(),
+                                    "video/mp4")})
+        assert r.status_code == 202, r.text
+        return r.json()["id"]
+
+    @staticmethod
+    def _finish(app, scan_id):
+        from backend.pipeline.aggregate import AnalysisResult
+        import backend.pipeline.aggregate as agg
+
+        real = agg.analyze_video
+        agg.analyze_video = lambda *a, **k: AnalysisResult(
+            verdict="Inconclusive", video_score=0.5,
+            frame_scores=[0.5, 0.6], suspicious_frames=[], warning="stub")
+        try:
+            app.state.run_scan(scan_id)
+        finally:
+            agg.analyze_video = real
+
+    def test_delete_removes_row_and_files_no_orphans(self, tmp_path,
+                                                     tiny_video):
+        """The T4 core: after DELETE, neither the row nor the files exist."""
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        scan_id = self._upload(c, tiny_video)
+        self._finish(app, scan_id)
+
+        scan_dir = tmp_path / "scans" / scan_id
+        assert scan_dir.exists(), "sanity: files exist before delete"
+        assert (scan_dir / "result.json").exists()
+        assert app.state.db.get_scan(scan_id) is not None
+
+        r = c.delete(f"/api/scans/{scan_id}")
+        assert r.status_code == 200, r.text
+        assert r.json() == {"deleted": scan_id, "files_removed": True}
+
+        assert not scan_dir.exists(), "files must be gone (no orphans)"
+        assert app.state.db.get_scan(scan_id) is None, "row must be gone"
+        # the live registry too, so the id cannot be re-polled into life
+        assert app.state.jobs.get(scan_id) is None
+
+        # every read route now says 404 - nothing half-alive remains
+        assert c.get(f"/api/scans/{scan_id}").status_code == 404
+        assert c.get(f"/api/scans/{scan_id}/results").status_code == 404
+        assert c.get(f"/api/scans/{scan_id}/report").status_code == 404
+        assert c.get("/api/history").json()["count"] == 0
+
+    def test_delete_frame_scores_leave_no_orphan_rows(self, tmp_path,
+                                                      tiny_video):
+        """The DB half of T4: frame_scores cascade with the scan row."""
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        scan_id = self._upload(c, tiny_video)
+        self._finish(app, scan_id)      # saves 2 frame scores
+
+        with app.state.db._connect() as conn:      # noqa: SLF001 - white-box
+            n = conn.execute(
+                "SELECT COUNT(*) FROM frame_scores WHERE scan_id=?",
+                (scan_id,)).fetchone()[0]
+        assert n == 2, "sanity: scores exist before delete"
+
+        c.delete(f"/api/scans/{scan_id}")
+        with app.state.db._connect() as conn:      # noqa: SLF001
+            n = conn.execute(
+                "SELECT COUNT(*) FROM frame_scores WHERE scan_id=?",
+                (scan_id,)).fetchone()[0]
+        assert n == 0, "frame_scores orphaned by delete (CASCADE not firing)"
+
+    def test_delete_in_flight_scan_is_refused(self, tmp_path, tiny_video):
+        """A queued scan is being written to right now - 409, keep all."""
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        scan_id = self._upload(c, tiny_video)      # run_analysis=False -> queued
+        scan_dir = tmp_path / "scans" / scan_id
+
+        r = c.delete(f"/api/scans/{scan_id}")
+        assert r.status_code == 409, r.text
+        assert "wait for it to finish" in r.json()["detail"]
+
+        assert scan_dir.exists(), "refused delete must touch nothing"
+        assert app.state.db.get_scan(scan_id) is not None
+
+    def test_delete_unknown_id_is_404(self, tmp_path):
+        c = TestClient(self._app(tmp_path))
+        r = c.delete("/api/scans/nope")
+        assert r.status_code == 404
+        assert "nope" in r.json()["detail"]
+
+    def test_delete_twice_second_is_404(self, tmp_path, tiny_video):
+        """Deleting nothing twice must not be a server error (T4 path)."""
+        app = self._app(tmp_path)
+        c = TestClient(app)
+        scan_id = self._upload(c, tiny_video)
+        self._finish(app, scan_id)
+        assert c.delete(f"/api/scans/{scan_id}").status_code == 200
+        assert c.delete(f"/api/scans/{scan_id}").status_code == 404
+
+    def test_delete_works_after_restart_row_only(self, tmp_path, tiny_video):
+        """The restarted-server path: job gone, only the DB row remains."""
+        first = self._app(tmp_path)
+        c1 = TestClient(first)
+        scan_id = self._upload(c1, tiny_video)
+        self._finish(first, scan_id)
+
+        second = self._app(tmp_path)           # fresh JobStore, same DB
+        c2 = TestClient(second)
+        assert second.state.jobs.get(scan_id) is None, \
+            "sanity: in-memory job really is gone"
+
+        r = c2.delete(f"/api/scans/{scan_id}")
+        assert r.status_code == 200, r.text
+        assert not (tmp_path / "scans" / scan_id).exists()
+        assert second.state.db.get_scan(scan_id) is None
+        assert c2.get("/api/history").json()["count"] == 0
+
+
+# --------------------------------------------------------------------------- #
+# P1.7 plan test T1: "10 scans -> all 10 in history after full process
+# restart". The persistence test above proves ONE scan survives; the plan
+# asks for ten, which also exercises ordering and the limit window.
+# --------------------------------------------------------------------------- #
+class TestTenScansSurviveRestart:
+    def test_ten_scans_all_present_after_restart(self, tmp_path, tiny_video):
+        from backend.pipeline.aggregate import AnalysisResult
+        import backend.pipeline.aggregate as agg
+
+        def make_app():
+            return create_app(Settings(storage_dir=tmp_path / "scans",
+                                       run_analysis=False))
+
+        first = make_app()
+        c1 = TestClient(first)
+        real = agg.analyze_video
+        agg.analyze_video = lambda *a, **k: AnalysisResult(
+            verdict="Inconclusive", video_score=0.5,
+            frame_scores=[0.5], suspicious_frames=[], warning="stub")
+        try:
+            ids = []
+            for i in range(10):
+                r = c1.post("/api/scans",
+                            files={"video": (f"clip{i}.mp4",
+                                             tiny_video.read_bytes(),
+                                             "video/mp4")})
+                assert r.status_code == 202, r.text
+                ids.append(r.json()["id"])
+                first.state.run_scan(r.json()["id"])
+        finally:
+            agg.analyze_video = real
+
+        assert c1.get("/api/history").json()["count"] == 10
+
+        # FULL restart: brand-new app, empty JobStore, same DB file
+        second = make_app()
+        c2 = TestClient(second)
+        assert all(second.state.jobs.get(i) is None for i in ids), \
+            "sanity: in-memory store empty after restart"
+
+        body = c2.get("/api/history").json()
+        assert body["count"] == 10, "a scan was lost across the restart"
+        got = [row["id"] for row in body["scans"]]
+        assert got == list(reversed(ids)), "history must be newest first"
+        assert all(row["status"] == "done" for row in body["scans"])
+        # all ten are re-openable, not just listed
+        for i in ids:
+            assert c2.get(f"/api/scans/{i}/results").status_code == 200

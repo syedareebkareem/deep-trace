@@ -6,10 +6,10 @@ WHY A PDF
     report is the artefact the project is *for*: something a person can
     print, sign, and keep.
 
-WHAT IT CONTAINS (task 1.7.3 scope)
-    video info → verdict → video score → top-10 suspicious frames.
-    Exactly what the plan asks for, plus the two honesty items the rest
-    of V1 insists on:
+WHAT IT CONTAINS (task 1.7.3 scope + plan test T2)
+    video info → frame-score chart → video score → top-10 suspicious
+    frames. Exactly what the plan asks for, plus the two honesty items
+    the rest of V1 insists on:
 
       1. the model WARNING is printed inside the report whenever the
          result carries one (an untrained model's numbers must never
@@ -29,6 +29,7 @@ DESIGN
 
 from __future__ import annotations
 
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    Image,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -135,6 +137,100 @@ def _frame_rows(result: dict[str, Any]) -> list[list[str]]:
     return rows
 
 
+def _score_chart(result: dict[str, Any]) -> BytesIO | None:
+    """PNG bar chart of per-frame P(fake) — the report's visual evidence.
+
+    WHY AN IMAGE AT ALL
+        Plan P1.7 test T2 requires the PDF to contain >= 1 image, and a
+        forensic report that only lists numbers makes a reviewer do the
+        pattern-matching in their head. One look at the chart shows
+        whether suspicion is spread across the video or concentrated.
+
+    DRAWN WITH PIL, NOT A CHART LIBRARY
+        matplotlib is a heavy dependency for one figure (and is listed
+        under "V2/V3, Colab only" in requirements.txt). PIL is already
+        installed (torchvision depends on it), so the chart costs
+        nothing new.
+
+    COLOURS follow the report's verdict palette: red >= high threshold,
+    green <= low, amber between — the same colours as the UI, so paper
+    and screen never disagree.
+
+    Returns None when there are no scores to plot (caller skips it —
+    an empty chart would be a fabricated artefact).
+    """
+    from PIL import Image as PILImage, ImageDraw
+
+    scores = [float(s) for s in (result.get("frame_scores") or [])]
+    if not scores:
+        return None
+    thresholds = result.get("thresholds") or {}
+    low = float(thresholds.get("low", 0.4))
+    high = float(thresholds.get("high", 0.7))
+
+    W, H = 1000, 320
+    pad_l, pad_r, pad_t, pad_b = 56, 16, 34, 44
+    plot_w, plot_h = W - pad_l - pad_r, H - pad_t - pad_b
+
+    img = PILImage.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+
+    def y_of(v: float) -> int:
+        """Score 0..1 -> pixel row (0.0 at the bottom of the plot)."""
+        return pad_t + plot_h - int(max(0.0, min(1.0, v)) * plot_h)
+
+    # gridlines + y labels at 0.0 / 0.5 / 1.0
+    for v in (0.0, 0.5, 1.0):
+        y = y_of(v)
+        d.line([(pad_l, y), (W - pad_r, y)], fill="#e2e8f0", width=1)
+        d.text((8, y - 6), f"{v:.1f}", fill="#475569")
+
+    # threshold lines: the same provisional 0.40 / 0.70 the verdict uses
+    for v, colour, label in ((low, "#166534", f"low {low:.2f}"),
+                             (high, "#991b1b", f"high {high:.2f}")):
+        y = y_of(v)
+        for x in range(pad_l, W - pad_r, 12):     # dashed
+            d.line([(x, y), (min(x + 6, W - pad_r), y)], fill=colour,
+                   width=2)
+        d.text((W - pad_r - 64, y - 14), label, fill=colour)
+
+    # bars, one per sampled frame, coloured by zone
+    n = len(scores)
+    gap = 1 if n <= 120 else 0
+    bar_w = max(1, plot_w // n)
+    for i, s in enumerate(scores):
+        x0 = pad_l + i * bar_w
+        if x0 >= W - pad_r:
+            break
+        colour = ("#991b1b" if s >= high
+                  else "#166534" if s <= low else "#92400e")
+        d.rectangle([x0, y_of(s), min(x0 + bar_w - gap, W - pad_r),
+                     y_of(0.0)], fill=colour)
+
+    # frame axis label + title (ASCII only: PIL's default font is 1-bit)
+    d.line([(pad_l, y_of(0.0)), (W - pad_r, y_of(0.0))],
+           fill="#94a3b8", width=1)
+    d.text((pad_l, 10), "P(fake) per sampled frame (left = start of video, "
+                        "right = end)", fill="#0f172a")
+    d.text((pad_l, H - 30), f"frame index 0..{n - 1}", fill="#475569")
+    legend_y = H - 30
+    for label, colour in (("authentic", "#166534"), ("mid", "#92400e"),
+                          ("manipulated", "#991b1b")):
+        d.rectangle([(W - pad_r - 330 + ["authentic", "mid", "manipulated"]
+                      .index(label) * 110, legend_y),
+                     (W - pad_r - 330 + ["authentic", "mid", "manipulated"]
+                      .index(label) * 110 + 10, legend_y + 10)],
+                    fill=colour)
+        d.text((W - pad_r - 330 + ["authentic", "mid", "manipulated"]
+                .index(label) * 110 + 14, legend_y - 1),
+               label, fill="#475569")
+
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return buf
+
+
 def build_report(result: dict[str, Any], meta: dict[str, Any],
                  out_path: str | Path) -> Path:
     """Write a one-or-more-page PDF and return its path.
@@ -195,6 +291,19 @@ def build_report(result: dict[str, Any], meta: dict[str, Any],
         ("LINEBELOW", (0, 0), (-1, -2), 0.25, colors.HexColor("#e2e8f0")),
     ]))
     story.append(info)
+
+    # ---- frame-score chart: the visual evidence (plan T2: >= 1 image) --- #
+    chart = _score_chart(result)
+    if chart is not None:
+        story.append(Paragraph("Frame scores", s["h2"]))
+        # 1000x320 px -> 170 mm wide keeps text legible when printed
+        story.append(Image(chart, width=170 * mm, height=170 * mm * 320 / 1000))
+        story.append(Paragraph(
+            "One bar per sampled frame, coloured by the same thresholds "
+            "used for the verdict. Red bars are frames that look "
+            "manipulated; green bars look authentic.",
+            s["disclaim"]))
+        story.append(Spacer(1, 2 * mm))
 
     # ---- top suspicious frames ----------------------------------------- #
     story.append(Paragraph(
