@@ -310,3 +310,82 @@ plus a data bottleneck worth 3× in throughput. Every failure is recorded
 above with its log excerpt and its fix.
 
 **Ready for B6.**
+
+
+---
+
+## B6 run (full training) — COMPLETE
+
+- **Kernel:** `syedareebkareem/deeptrace-xception-train`
+- **Pushed:** 2026-12-04 07:29 (local) · **State:** `complete`
+- **GPU:** Tesla T4 · wall time in-kernel ≈ 10,500 s (~2.9 h compute;
+  queue + startup account for the rest of the elapsed time)
+- **Checkpoint:** `models/deeptrace_xception_v1.pt` (83.6 MB) —
+  downloaded via `push_kernel.py download`, **gate PASSED**
+  (`infer.py will accept this checkpoint`)
+
+### Log excerpt (verbatim)
+
+```
+phase 1: 4,098 trainable parameters
+phase1 epoch 1/5  train loss 0.5940 acc 0.6738 (658s)  |  val loss 0.6244 acc 0.6406 (153s)  |  810s
+phase1 epoch 2/5  train loss 0.5465 acc 0.7181 (326s)  |  val loss 0.6370 acc 0.6350 (66s)  |  391s
+phase1 epoch 3/5  train loss 0.5239 acc 0.7361 (325s)  |  val loss 0.6366 acc 0.6352 (66s)  |  390s
+phase1 epoch 4/5  train loss 0.5088 acc 0.7482 (325s)  |  val loss 0.6530 acc 0.6340 (65s)  |  391s
+phase1 epoch 5/5  train loss 0.5034 acc 0.7490 (325s)  |  val loss 0.6564 acc 0.6276 (66s)  |  390s
+phase 2 batch size: 32 (phase 1 used 64)
+phase 2: 20,811,050 trainable parameters
+phase2 epoch  1/20*  train loss 0.1426 acc 0.9420 (1068s)  |  val loss 0.5151 acc 0.8120 (74s)  |  lr 0.000100  |  1142s
+phase2 epoch  2/20*  train loss 0.0384 acc 0.9866 (1068s)  |  val loss 0.4643 acc 0.8585 (73s)  |  lr 0.000100  |  1141s
+phase2 epoch  3/20   train loss 0.0274 acc 0.9898 (1067s)  |  val loss 0.6024 acc 0.8498 (73s)  |  lr 0.000100  |  1140s
+phase2 epoch  4/20   train loss 0.0210 acc 0.9921 (1070s)  |  val loss 0.8119 acc 0.8329 (74s)  |  lr 0.000100  |  1143s
+phase2 epoch  5/20   train loss 0.0197 acc 0.9933 (1069s)  |  val loss 0.6713 acc 0.8338 (74s)  |  lr 0.000050  |  1142s
+phase2 epoch  6/20   train loss 0.0086 acc 0.9971 (1071s)  |  val loss 0.7892 acc 0.8424 (74s)  |  lr 0.000050  |  1145s
+phase2 epoch  7/20   train loss 0.0052 acc 0.9982 (1067s)  |  val loss 0.8085 acc 0.8414 (74s)  |  lr 0.000050  |  1141s
+early stopping after 7 epochs (5 without improvement)
+restored best weights (val loss 0.4643)
+final val accuracy: 0.8414
+saved: deeptrace_xception_v1.pt (83.6 MB)
+val loss 0.4643  val acc 0.8585
+architecture + provenance OK — infer.py will accept this checkpoint
+crop       : 013_883_f000000.jpg
+P(fake)    : 0.9976   <- this is what predict_crop returns
+```
+
+### Provenance (embedded in the checkpoint)
+
+```json
+{
+  "dataset": "FaceForensics++ c23, 700 real + 700 fake subset (train crops only; split inherited from ffpp_c23_split.json)",
+  "trained_at": "2026-12-04T05:24:43+00:00",
+  "epochs": 12,
+  "val_accuracy": 0.858531,
+  "val_auc": null,
+  "train_samples": 33508,
+  "notes": "Xception (legacy_xception) fine-tuned in two phases: head only at 1e-3, then full network at 1e-4 with early stopping. Preprocessing mean=std=0.5, 299x299, matching infer.py exactly. IN-DOMAIN numbers on FF++ — identities can cross splits, so this does not measure unseen-identity generalisation."
+}
+```
+
+Run summary: `epochs_run 12`, `best_val_loss 0.46432`,
+`final_val_accuracy 0.841428`, `train_crops 33508`, `val_crops 7309`,
+`test_crops 7457`, `gpu Tesla T4`.
+
+### Reading these numbers honestly
+
+- **Phase 2 stopped at 7/20 on purpose.** Best val loss was epoch 2
+  (0.4643); epochs 3-7 were all worse while train acc climbed to 0.998
+  — textbook overfitting. Early stopping (patience 5) halted it and
+  **restored epoch 2's weights**, so the saved file is the BEST model,
+  not the last one. Running the full 20 would only have fitted noise.
+- **val_acc 0.8585 is IN-DOMAIN** on FF++ c23: identities can cross
+  splits, so this does NOT measure unseen-identity generalisation.
+  It is not comparable to the Rössler et al. face-crop figures
+  (99.26/95.73/81.00) without matching their protocol.
+- **val_auc is null** — AUC was not computed in this run; no AUC
+  claim is made anywhere.
+- These are **validation** numbers. The **test** split number comes
+  from B7 (`eval_model.py --split test`) and is recorded separately —
+  never quote val as test.
+
+**Next: B7** — `scripts/eval_model.py --checkpoint
+models/deeptrace_xception_v1.pt --split test`.
