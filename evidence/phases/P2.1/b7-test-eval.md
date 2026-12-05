@@ -93,6 +93,59 @@ missed; any report must show that, not hide it.
 
 ---
 
+## ⚠️ TARGET MISS — recorded, not hidden (plan task 2.1.6 / test T3)
+
+The plan set an explicit bar:
+
+> T3: Test ROC-AUC recorded; **target ≥ 0.95 in-domain on FF++ c23**
+> (published Xception c23 baseline ≈ 0.99; if you land ≥ 0.95 with a
+> subsample, that's acceptable — **record the gap and explain it**)
+
+| | ROC AUC |
+|---|---|
+| Target | **≥ 0.95** |
+| **Ours (test, 7,457 crops)** | **0.9126** |
+| Published baseline (full FF++) | ≈ 0.99 |
+| **Gap to target** | **−0.0374** |
+
+**We did not meet the target.** The result stands as measured; this
+section exists so the gap is a recorded finding rather than something a
+reader discovers later.
+
+### Why the gap is plausible (explanation, not an excuse)
+
+1. **Subsample, not full FF++.** 1,400 videos (700 real + 700 fake) vs
+   the full 7,000 the published ≈0.99 is measured on. The plan's own
+   wording allows for a subsample result being lower — but the bar was
+   still 0.95, and we are under it.
+2. **Early stopping at epoch 7/20.** Val loss bottomed at epoch 2
+   (0.4643) and rose thereafter; training longer fitted noise, so the
+   trainer correctly stopped. The ceiling was reached with the data and
+   schedule used, not left on the table by an early quit.
+3. **In-domain split with identities crossing splits.** Easier than an
+   unseen-identity protocol — this inflates rather than deflates the
+   number, so it does not explain being *under* target.
+4. **No threshold calibration** (task 1.4.4 open). Affects
+   accuracy/precision/recall/F1, but **AUC is threshold-free**, so this
+   explains none of the AUC gap.
+5. **Architecture revision.** `legacy_xception` via timm ≠ the original
+   XceptionNet used by Rössler et al.; preprocessing and training
+   schedule differ too.
+
+### What would close it (not attempted — recorded as future work)
+
+- full FF++ crop set instead of the 1,400-video subsample
+- longer schedule / cosine decay, and hard-negative mining
+- identity-grouped splits (harder, more honest protocol)
+- TTA and test-time augmentation; calibrated thresholds
+
+**Honest summary for the report:** *test ROC AUC 0.9126 and accuracy
+0.8206 on 7,457 held-out FF++ c23 crops — a working detector with real
+class separation, **below our pre-registered ≥0.95 target**, from a
+1/5-scale subsample. The gap is reported, not concealed.*
+
+---
+
 ## Why this matters for V1
 
 Before B7, every score in the GUI came from **random weights** — a coin
