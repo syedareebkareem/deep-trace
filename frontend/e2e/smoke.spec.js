@@ -18,7 +18,14 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const VIDEO = path.join(here, "..", "..", "data", "testkit", "original_000.mp4");
 
-const VERDICTS = ["Likely Authentic", "Inconclusive", "Manipulated"];
+// Display labels AS RENDERED by ResultPage.jsx — note the third one.
+// The API's verdict value is "Manipulated", but the UI deliberately
+// shows "Likely Manipulated" (ResultPage.jsx VERDICT_STYLE). Matching on
+// the API value instead of the rendered text is why this assertion only
+// ever passed while the untrained model returned "Inconclusive" for
+// everything: the moment the trained model said "Manipulated", the
+// rendered text stopped matching the list.
+const VERDICT_LABELS = ["Likely Authentic", "Inconclusive", "Likely Manipulated"];
 
 /** Collect console errors + uncaught exceptions for the whole test. */
 function trackErrors(page) {
@@ -39,6 +46,15 @@ test.describe("happy path", () => {
 
     // the file input is visually hidden (drag-and-drop is the UI), but
     // Playwright can set files on it directly — same code path as a drop
+
+    // capture the API's own result payload so we can check the UI against it
+    let apiResult = null;
+    page.on("response", async (res) => {
+      if (/\/api\/scans\/[0-9a-f]{16}\/results$/.test(res.url())) {
+        try { apiResult = await res.json(); } catch { /* body already read */ }
+      }
+    });
+
     await page.setInputFiles('input[type="file"]', VIDEO);
 
     // progress view must appear WITHOUT a page reload (T1)
@@ -47,12 +63,26 @@ test.describe("happy path", () => {
     // ...and the result must appear by itself when polling sees `done`
     await expect(page.getByText("VIDEO SCORE")).toBeVisible({ timeout: 90_000 });
 
-    // verdict is one of the three real values (never a free-form string)
-    const verdict = page.locator("p").filter({ hasText: new RegExp(`^(${VERDICTS.join("|")})$`) });
+    // verdict is one of the three labels the UI actually renders
+    // (never a free-form string)
+    const verdict = page.locator("p").filter({ hasText: new RegExp(`^(${VERDICT_LABELS.join("|")})$`) });
     await expect(verdict.first()).toBeVisible();
 
-    // the untrained-model warning must be surfaced, not hidden (1.6.6)
-    await expect(page.getByText(/MODEL IS NOT TRAINED/)).toBeVisible();
+    // A warning must be SHOWN whenever the API reported one, and must NOT
+    // be shown when it didn't (1.6.6: surface it, never hide it).
+    //
+    // Asserting the literal text "MODEL IS NOT TRAINED" here used to be
+    // right and became wrong the moment the trained checkpoint landed —
+    // the banner correctly disappeared. Tying the assertion to the API's
+    // own `warning` field makes it true in both states instead of
+    // encoding one era's expectation.
+    expect(apiResult, "results response was never captured").not.toBeNull();
+    const banner = page.getByText(/MODEL IS NOT TRAINED/);
+    if (apiResult.warning) {
+      await expect(banner).toBeVisible();
+    } else {
+      await expect(banner).toHaveCount(0);
+    }
 
     // frame bars rendered: one list item per scored frame
     const bars = page.locator("ol li").filter({ hasText: /^\s*#\d+/ });

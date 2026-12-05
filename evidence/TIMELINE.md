@@ -244,9 +244,15 @@ Cumulative growth: `0 → 20 → 42 → 82 → 136 → 177 → 451 → 495 → 5
       scores are real scores, not coin flips.*
 - [ ] **FF++ / Celeb-DF official forms** — deferred by user decision; not
       blocking (ungated mirror in use).
-- [ ] **Re-run the evidence chain with the trained checkpoint** — produces
-      `v2-…-trained` next to `v1-…-untrained`, making the before/after
-      directly comparable. (B6's checkpoint is now available for this.)
+- [x] **Re-run the evidence chain with the trained checkpoint** — done
+      2026-12-05. Each video now has `v1-…-trained/` beside
+      `v1-…-untrained/`, so the before/after is directly comparable
+      (`evidence/phases/P2.1/trained-chains-before-after.md`).
+      **Result: 5/6, not 6/6** — `original_000.mp4` (a real clip) is
+      called `Manipulated 0.9999`, a confident false positive on all 27
+      frames. Verified against `verdict.json`; an earlier write-up
+      claiming 6/6 was wrong and has been corrected rather than
+      deleted.
 - [ ] **Reviewer 2 walkthrough** of `docs/testing/e2e-manual.md` — open
       until a real second human does it (~5 min).
 

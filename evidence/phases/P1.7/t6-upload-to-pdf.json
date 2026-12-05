@@ -1,0 +1,16 @@
+{
+  "test": "P1.7 T6 \u2014 upload -> PDF <= 60s for a 30s video on CPU",
+  "video": "data/testkit/timing_30s.mp4",
+  "video_duration_s": 30.0,
+  "upload_s": 0.16,
+  "analysis_s": 46.4,
+  "pdf_s": 0.35,
+  "total_s": 46.91,
+  "budget_s": 60,
+  "passed": true,
+  "pdf_bytes": 10368,
+  "scan_id": "c3ceb7fc03ed4da1",
+  "cpu_only": true,
+  "python": "3.14.10",
+  "note": "measured, not asserted \u2014 see scripts/time_upload_to_pdf.py"
+}
