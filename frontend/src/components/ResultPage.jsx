@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { downloadReport, humanError } from "../api.js";
+
 /**
  * Result page (task 1.6.5): verdict card, video score, frame scores.
  *
@@ -40,7 +43,10 @@ function FrameBar({ index, score, flagged }) {
   );
 }
 
-export default function ResultPage({ result, fileName, onReset }) {
+export default function ResultPage({ result, fileName, scanId, onReset, onHistory }) {
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState("");
+
   const style = VERDICT_STYLE[result.verdict] ?? {
     ring: "border-slate-600", text: "text-slate-200", label: result.verdict,
   };
@@ -52,6 +58,19 @@ export default function ResultPage({ result, fileName, onReset }) {
   // frame_scores are IN FRAME ORDER (every 15th sampled frame), so the
   // list doubles as a timeline: left = start of video, right = end.
   const scores = result.frame_scores ?? [];
+
+  async function saveReport() {
+    if (!scanId) return; // no id, no endpoint - button is hidden anyway
+    setReportBusy(true);
+    setReportError("");
+    try {
+      await downloadReport(scanId); // task 1.7.4: download works from UI
+    } catch (err) {
+      setReportError(humanError(err));
+    } finally {
+      setReportBusy(false);
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
@@ -154,7 +173,25 @@ export default function ResultPage({ result, fileName, onReset }) {
         checkpoint, not in this view.
       </p>
 
-      <div className="mt-6 flex justify-center">
+      {reportError && (
+        <div role="alert"
+             className="mt-4 rounded-lg border border-orange-500/40 bg-orange-500/10 px-4 py-3 text-sm text-orange-300">
+          {reportError}
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {scanId && (
+          <button
+            onClick={saveReport}
+            disabled={reportBusy}
+            className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-medium
+                       text-white transition hover:bg-sky-500 disabled:opacity-50
+                       focus:outline-none focus:ring-2 focus:ring-sky-400"
+          >
+            {reportBusy ? "Preparing PDF…" : "Download PDF report"}
+          </button>
+        )}
         <button
           onClick={onReset}
           className="rounded-lg border border-slate-700 px-5 py-2.5 text-sm
@@ -163,6 +200,16 @@ export default function ResultPage({ result, fileName, onReset }) {
         >
           Analyse another video
         </button>
+        {onHistory && (
+          <button
+            onClick={onHistory}
+            className="rounded-lg border border-slate-700 px-5 py-2.5 text-sm
+                       font-medium text-slate-300 transition hover:bg-slate-800
+                       focus:outline-none focus:ring-2 focus:ring-sky-500"
+          >
+            History
+          </button>
+        )}
       </div>
     </div>
   );

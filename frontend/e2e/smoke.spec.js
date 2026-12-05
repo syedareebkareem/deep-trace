@@ -93,3 +93,57 @@ test.describe("failure paths", () => {
     expect(body.detail).toContain("doesnotexist");
   });
 });
+
+// P1.7: history survives a restart (the DB, not the page) and the PDF
+// report downloads from the UI (task 1.7.4 "Download works from UI").
+test.describe("P1.7 history + report", () => {
+  test("result -> History -> re-open the same result -> PDF downloads", async ({ page }) => {
+    const errors = trackErrors(page);
+
+    // 1. produce one finished scan
+    await page.goto("/");
+    await page.setInputFiles('input[type="file"]', VIDEO);
+    await expect(page.getByText("VIDEO SCORE")).toBeVisible({ timeout: 90_000 });
+    const scoreText = await page.locator("p").filter({ hasText: /^\d\.\d{4}$/ }).first().textContent();
+
+    // 2. go to History from the result page
+    await page.getByRole("button", { name: "History", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Analysis history" })).toBeVisible();
+
+    // the scan we just ran is listed, with its filename and a done badge
+    await expect(page.getByText("original_000.mp4").first()).toBeVisible();
+    await expect(page.getByText("done", { exact: true }).first()).toBeVisible();
+
+    // 3. re-open it -> the SAME ResultPage renders, same score
+    await page.getByRole("button", { name: "Open" }).first().click();
+    await expect(page.getByText("VIDEO SCORE")).toBeVisible({ timeout: 15_000 });
+    const reopened = await page.locator("p").filter({ hasText: /^\d\.\d{4}$/ }).first().textContent();
+    expect(reopened).toBe(scoreText);
+
+    // 4. the PDF report downloads (task 1.7.4)
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download PDF report" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^deeptrace_[0-9a-f]{16}\.pdf$/);
+
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("upload page links to an empty-or-populated history and back", async ({ page }) => {
+    const errors = trackErrors(page);
+
+    await page.goto("/");
+    await page.getByRole("button", { name: /Past analyses/ }).click();
+    await expect(page.getByRole("heading", { name: "Analysis history" })).toBeVisible();
+    // whichever state it is in, it must not be a crash or a blank screen:
+    // either the empty message or a populated list of rows
+    const empty = page.getByText("No analyses yet");
+    const rows = page.getByRole("listitem");
+    await expect(empty.or(rows.first())).toBeVisible();
+
+    await page.getByRole("button", { name: "← New analysis" }).click();
+    await expect(page.getByText(/Drag a video here/)).toBeVisible();
+
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+});

@@ -47,6 +47,33 @@ export function humanError(err) {
   return err?.message || String(err);
 }
 
+/**
+ * Build the right ApiError for a non-ok response.
+ *
+ * Extracted from request() so file downloads (the PDF report) get the
+ * SAME error sentences as JSON calls - a failed download must read
+ * like every other failure, not like a special case.
+ */
+async function toApiError(res) {
+  let detail = null;
+  try {
+    const body = await res.json();
+    if (body?.detail) detail = body.detail;
+  } catch {
+    /* non-JSON error body (e.g. the Vite proxy's HTML 502 page) */
+  }
+  if (!detail) {
+    // 5xx with no JSON detail usually means the proxy could not reach
+    // the API at all (dev) or the server crashed mid-request - say so
+    // in words a person can act on, not a bare status number.
+    detail =
+      res.status >= 500
+        ? `The DeepTrace server could not process this request (HTTP ${res.status}). Is the backend still running?`
+        : `Request failed (${res.status})`;
+  }
+  return new ApiError(res.status, detail);
+}
+
 async function request(path, options = {}) {
   let res;
   try {
@@ -55,25 +82,7 @@ async function request(path, options = {}) {
     // network-level failure: rethrow as-is, humanError() classifies it
     throw err;
   }
-  if (!res.ok) {
-    let detail = null;
-    try {
-      const body = await res.json();
-      if (body?.detail) detail = body.detail;
-    } catch {
-      /* non-JSON error body (e.g. the Vite proxy's HTML 502 page) */
-    }
-    if (!detail) {
-      // 5xx with no JSON detail usually means the proxy could not reach
-      // the API at all (dev) or the server crashed mid-request - say so
-      // in words a person can act on, not a bare status number.
-      detail =
-        res.status >= 500
-          ? `The DeepTrace server could not process this request (HTTP ${res.status}). Is the backend still running?`
-          : `Request failed (${res.status})`;
-    }
-    throw new ApiError(res.status, detail);
-  }
+  if (!res.ok) throw await toApiError(res);
   return res.json();
 }
 
@@ -98,6 +107,43 @@ export function getScan(scanId) {
 /** GET /api/scans/{id}/results (task 1.6.5). */
 export function getResults(scanId) {
   return request(`/api/scans/${scanId}/results`);
+}
+
+/** GET /api/history (task 1.7.2) — past scans, newest first. */
+export function getHistory(limit = 100) {
+  return request(`/api/history?limit=${limit}`);
+}
+
+/**
+ * GET /api/scans/{id}/report → save the PDF (task 1.7.4).
+ *
+ * Uses a blob + object URL rather than a plain <a href>: the endpoint
+ * answers 404/409 with JSON on failure, and a bare link would navigate
+ * the page TO that JSON (a screen full of braces where a report should
+ * be). Fetching first means failures surface as the same human
+ * sentence as every other error, via toApiError().
+ */
+export async function downloadReport(scanId) {
+  let res;
+  try {
+    res = await fetch(`/api/scans/${scanId}/report`);
+  } catch (err) {
+    throw err; // network down — humanError() classifies it
+  }
+  if (!res.ok) throw await toApiError(res);
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `deeptrace_${scanId}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // NOT revoked synchronously: Chrome can abort a download whose URL is
+  // revoked in the same tick as the click. A macrotask is enough — the
+  // download has already read the blob by then.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /**

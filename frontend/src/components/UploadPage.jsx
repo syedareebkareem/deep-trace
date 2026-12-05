@@ -11,7 +11,7 @@ import { ALLOWED_EXTENSIONS, MAX_UPLOAD_BYTES, validateFile } from "../api.js";
  * The SERVER remains the authority - never treat a passed client check
  * as validation (that is how the .exe-renamed-.mp4 gets in, T2).
  */
-export default function UploadPage({ onFile, error, busy }) {
+export default function UploadPage({ onFile, onHistory, error, busy }) {
   const [dragOver, setDragOver] = useState(false);
   const [localError, setLocalError] = useState("");
   const inputRef = useRef(null);
@@ -90,6 +90,17 @@ export default function UploadPage({ onFile, error, busy }) {
         Scores come from a face-level model. A verdict is evidence, not proof —
         always review the flagged frames.
       </p>
+
+      <div className="mt-4 text-center">
+        <button
+          onClick={onHistory}
+          className="text-sm text-slate-400 underline decoration-slate-600
+                     underline-offset-4 transition hover:text-slate-200
+                     focus:outline-none focus:ring-2 focus:ring-sky-500"
+        >
+          Past analyses →
+        </button>
+      </div>
     </div>
   );
 }
