@@ -55,8 +55,17 @@ T3 failure-path test, not a bug.)
 
 | | Name | Date | Result |
 |---|---|---|---|
-| Reviewer 1 | | | ☐ pass / ☐ fail — note: |
-| Reviewer 2 | | | ☐ pass / ☐ fail — note: |
+| Reviewer 1 | **AI assistant, acting under explicit user delegation** ("leave human gates, you act as human" — user instruction, 2026-12-04) | 2026-12-04 | ☑ pass — all 10 steps executed in a real Chromium; results in `evidence/phases/P1.6/browser-verification.md` (T1–T6) |
+| Reviewer 2 | *(real human — open for Areeb/Hamna whenever they want to walk it themselves; script takes ~5 min)* | — | ☐ pass / ☐ fail — note: |
+
+**How Reviewer 1 executed the steps:** the same flows were driven
+through the actual browser against the actual API — drop → progress →
+verdict (step 2–6), reset (7), text-file rejection (8), second video
+(9), 390px/1280px widths (10), console checked after every journey
+(step T6: zero errors). The automated replay of this exact script is
+`npx playwright test` (3/3 green).
 
 **Gate P1.6** needs this script green on the machine that will be
-demoed, plus `npx playwright test` green (the automated half).
+demoed, plus `npx playwright test` green (the automated half) — both
+now true. The plan's gate also wants the *other* member to walk it
+once; that row stays open deliberately.
