@@ -29,6 +29,7 @@ HONESTY
 
 from __future__ import annotations
 
+import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -324,3 +325,54 @@ def load_predictor(checkpoint_path: str | Path | None, **kwargs: Any) -> FramePr
     if checkpoint_path is None:
         return FramePredictor.random()
     return FramePredictor.from_checkpoint(checkpoint_path, **kwargs)
+
+
+# the B6 checkpoint (P2.1). models/ is gitignored, so a fresh clone does
+# not have it - see default_checkpoint() for the fallback behaviour.
+TRAINED_CHECKPOINT = Path(__file__).resolve().parents[2] / "models" / "deeptrace_xception_v1.pt"
+
+
+def default_checkpoint() -> Path | None:
+    """The checkpoint the running system should use, or None if there isn't one.
+
+    P1.6 shipped with `load_predictor(None)` - random weights, loudly
+    labelled UNTRAINED - because V1's job was to prove the plumbing.
+    P2.1/B6 produced real weights, so the default now prefers them.
+
+    ORDER OF PRECEDENCE (explicit beats implicit, so an experiment can
+    always override the shipped model without editing code):
+      1. $DEEPTRACE_CHECKPOINT - if set, use exactly that path; if it is
+         missing or unloadable that is a CONFIG ERROR and raises, rather
+         than silently falling back to a model nobody chose
+      2. models/deeptrace_xception_v1.pt - the trained B6 checkpoint
+      3. None - an explicitly UNTRAINED predictor, so the pipeline still
+         runs on a machine that never downloaded the weights (the
+         honesty gate then forces the UNTRAINED warning onto every
+         result, which is the correct thing to show)
+
+    Never returns a path that does not exist: a typo'd path here would
+    become a failed scan on every upload.
+    """
+    env = os.environ.get("DEEPTRACE_CHECKPOINT")
+    if env:
+        p = Path(env)
+        if not p.exists():
+            raise FileNotFoundError(
+                f"DEEPTRACE_CHECKPOINT points at {p!s}, which does not exist. "
+                "Unset it to fall back to models/deeptrace_xception_v1.pt."
+            )
+        return p
+    if TRAINED_CHECKPOINT.exists():
+        return TRAINED_CHECKPOINT
+    return None
+
+
+def describe_predictor(predictor: "FramePredictor") -> str:
+    """One human line for logs/progress: which model is actually scoring."""
+    if predictor.is_trained:
+        prov = predictor.provenance
+        return (
+            f"trained checkpoint (dataset={prov.dataset!r}, "
+            f"trained_at={prov.trained_at})"
+        )
+    return "UNTRAINED random weights - scores are NOT detections"

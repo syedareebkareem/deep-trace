@@ -356,22 +356,26 @@ def analyze_video(
       P1.3 FramePredictor   -> P(fake) per crop
       P1.4 (this module)    -> aggregate + verdict
 
-    `predictor=None` loads an UNTRAINED predictor; the result then carries a
-    non-empty `warning` that callers must surface. Scores from an untrained
-    model are not detections.
+    `predictor=None` loads the DEFAULT predictor (P2.1/B6's trained
+    checkpoint when it exists, otherwise an explicitly UNTRAINED one —
+    see infer.default_checkpoint()). A trained result carries an empty
+    `warning`; an untrained one carries a non-empty `warning` that
+    callers must surface. Scores from an untrained model are not
+    detections.
     """
-    from .infer import load_predictor          # local import: keeps import cheap
+    from .infer import default_checkpoint, describe_predictor, load_predictor
     from .faces import FaceCropper
     from extract_frames import extract_frames
-
-    if cropper is None:
-        cropper = FaceCropper()
-    if predictor is None:
-        predictor = load_predictor(None)
 
     def say(msg: str) -> None:
         if progress is not None:
             progress(msg)
+
+    if cropper is None:
+        cropper = FaceCropper()
+    if predictor is None:
+        predictor = load_predictor(default_checkpoint())
+        say(f"model: {describe_predictor(predictor)}")
 
     video_path = Path(video_path)
     if not video_path.exists():
