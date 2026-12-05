@@ -1,0 +1,45 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "98a6952c6233d558d8ea2edd89bd9053bb0926ef",
+    "dirty": "yes",
+    "short": "98a6952c6233"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-05T02:31:18+00:00",
+      "path": "evidence\\chains\\original_000\\v1-20261205T023100Z-trained\\03-model-scores\\scores.json",
+      "sha256": "sha256:a4878140c4ddfbc13c58549f10810eaa844a40b86bd0fe4600c0c8cf6001c78e",
+      "size_bytes": 3224
+    }
+  ],
+  "note": "verdict = 'Manipulated' at score 0.9999. Thresholds PROVISIONAL (task 1.4.4 not run).",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-05T02:31:18+00:00",
+      "path": "evidence\\chains\\original_000\\v1-20261205T023100Z-trained\\04-video-verdict\\verdict.json",
+      "sha256": "sha256:2437b27b68450bf21f18175fe6f0aab74cda42232726eadabbedacf3f9ab420f",
+      "size_bytes": 6122
+    }
+  ],
+  "params": {
+    "method": "mean",
+    "thresholds": {
+      "high": 0.7,
+      "low": 0.4,
+      "provisional": true
+    }
+  },
+  "phase": "P1.4",
+  "recorded_at_utc": "2026-12-05T02:31:18+00:00",
+  "task": "1.4.1",
+  "title": "video-level verdict",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

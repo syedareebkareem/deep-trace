@@ -1,0 +1,45 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "98a6952c6233d558d8ea2edd89bd9053bb0926ef",
+    "dirty": "yes",
+    "short": "98a6952c6233"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-05T02:32:22+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\03-model-scores\\scores.json",
+      "sha256": "sha256:e8c12ed38fd0e80dfc4162fbbf479417b1d17eb3f1d2d8219c67639f6f274a17",
+      "size_bytes": 5487
+    }
+  ],
+  "note": "verdict = 'Likely Authentic' at score 0.0009. Thresholds PROVISIONAL (task 1.4.4 not run).",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-05T02:32:23+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\04-video-verdict\\verdict.json",
+      "sha256": "sha256:1236d1dcb57cc3f5de07fc11c0eb576f8dfe8cb10d9a76c97a0c385e6d1bb677",
+      "size_bytes": 2111
+    }
+  ],
+  "params": {
+    "method": "mean",
+    "thresholds": {
+      "high": 0.7,
+      "low": 0.4,
+      "provisional": true
+    }
+  },
+  "phase": "P1.4",
+  "recorded_at_utc": "2026-12-05T02:32:23+00:00",
+  "task": "1.4.1",
+  "title": "video-level verdict",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

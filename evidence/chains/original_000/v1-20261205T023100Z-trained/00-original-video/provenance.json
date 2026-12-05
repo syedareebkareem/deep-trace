@@ -1,0 +1,40 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "98a6952c6233d558d8ea2edd89bd9053bb0926ef",
+    "dirty": "yes",
+    "short": "98a6952c6233"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-02T13:40:51+00:00",
+      "path": "data\\testkit\\original_000.mp4",
+      "sha256": "sha256:0e51b9b46acc7eaeca62022e1b869541406d2ca887cd401dcc03cc5db28bc8ed",
+      "size_bytes": 894312
+    }
+  ],
+  "note": "Byte-for-byte copy of the test-kit video. This is the input every later stage was derived from.",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-02T13:40:51+00:00",
+      "path": "evidence\\chains\\original_000\\v1-20261205T023100Z-trained\\00-original-video\\original_000.mp4",
+      "sha256": "sha256:0e51b9b46acc7eaeca62022e1b869541406d2ca887cd401dcc03cc5db28bc8ed",
+      "size_bytes": 894312
+    }
+  ],
+  "params": {
+    "copied_from": "data\\testkit\\original_000.mp4"
+  },
+  "phase": "P1.0",
+  "recorded_at_utc": "2026-12-05T02:31:00+00:00",
+  "task": "1.1.4",
+  "title": "source video preserved",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

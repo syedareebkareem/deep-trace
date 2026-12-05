@@ -50,6 +50,7 @@ from backend.pipeline.aggregate import analyze_scores  # noqa: E402
 from backend.pipeline.faces import FaceCropper  # noqa: E402
 from backend.pipeline.infer import (  # noqa: E402
     FramePredictor,
+    default_checkpoint,
     load_predictor,
 )
 
@@ -67,15 +68,18 @@ STAGES = [
 
 
 def find_checkpoint() -> Path | None:
-    """First DeepTrace-trained checkpoint in models/, if any exists."""
-    if not MODELS.exists():
-        return None
-    for pat in ("*.pt", "*.pth"):
-        for p in sorted(MODELS.glob(pat)):
-            if "yunet" in p.name.lower():
-                continue          # that is the face detector, not our model
-            return p
-    return None
+    """The checkpoint the chain builder should score with.
+
+    Uses the SAME precedence as the API (infer.default_checkpoint()):
+    $DEEPTRACE_CHECKPOINT, then models/deeptrace_xception_v1.pt, else None.
+
+    The earlier naive version globbed models/*.pt sorted and returned the
+    first hit - which is deeptrace_xception_smoke.pt, the B5 PLUMBING
+    checkpoint from a 5-minute smoke run. A chain built on that would have
+    been labelled "trained" while scoring with a near-useless model.
+    Never sort-and-grab: ask the one resolver the serving path uses.
+    """
+    return default_checkpoint()
 
 
 def next_version_dir(chain_dir: Path, label: str) -> Path:

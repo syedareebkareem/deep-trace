@@ -1,0 +1,223 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "98a6952c6233d558d8ea2edd89bd9053bb0926ef",
+    "dirty": "yes",
+    "short": "98a6952c6233"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-02T13:40:54+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\00-original-video\\original_001.mp4",
+      "sha256": "sha256:dae9a32342131ab7361082228035c303cd2b9b3f6b7da4052ea690e26c8770d6",
+      "size_bytes": 2912266
+    }
+  ],
+  "note": "Kept every 15th frame -> 31 images. Video identity lives in the PARENT folder name, not the frame filename.",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-05T02:31:19+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000000.jpg",
+      "sha256": "sha256:551561b076771d7890aac83a3b0702894f556b2d5d7e88bca947d87f923f14b4",
+      "size_bytes": 247443
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:19+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000015.jpg",
+      "sha256": "sha256:2974a730a5999fbfd1a5f17cbff78e10ab2cdb744f25de6f29a629a26becf377",
+      "size_bytes": 257801
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:19+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000030.jpg",
+      "sha256": "sha256:3434aae8a22bcdcd055c33328f74adb413e4cd35b7c3ceacf2d4d9509c4ee8e1",
+      "size_bytes": 264884
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000045.jpg",
+      "sha256": "sha256:722cafec124b74ca3aaae9b75ec658d1ffa0a532ea35c1db25a8939e591696c9",
+      "size_bytes": 267249
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000060.jpg",
+      "sha256": "sha256:883d8f90f32c9f1c2bad940531178372c852dd920bc10ca7d90766be038d1086",
+      "size_bytes": 264560
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000075.jpg",
+      "sha256": "sha256:7b6bbd9e99fa3757ac2e896ad53ea1202202e23da6ba726c05a35ee68b1b3b21",
+      "size_bytes": 264325
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000090.jpg",
+      "sha256": "sha256:64ef86eb92fa1f154f840a87b467b8bd93cdd0f753636ad0722c183cdbea747a",
+      "size_bytes": 263955
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000105.jpg",
+      "sha256": "sha256:9a599ba1ab56a3d74ca80a360216776d84b3bc880bf6419296f5833255558295",
+      "size_bytes": 263768
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000120.jpg",
+      "sha256": "sha256:72d6f97d971e5e1f880163bceaf0c998cc36d0c1896a232221070c8082543a61",
+      "size_bytes": 261465
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:20+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000135.jpg",
+      "sha256": "sha256:87677bcca2d33d6534e870872eb4fcdd65b3463267d02e5df8957e8beb31e955",
+      "size_bytes": 267087
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:21+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000150.jpg",
+      "sha256": "sha256:2b630d9d220bc3fc2a8628243eb606d548a5bdac9e91c2fa63ffad3f4f4f8dd0",
+      "size_bytes": 268150
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:21+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000165.jpg",
+      "sha256": "sha256:fb3b45a5c2ee629281a04982fef571e4a2f7f988033b3d3472a44960a6d61657",
+      "size_bytes": 268685
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:21+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000180.jpg",
+      "sha256": "sha256:f88c219a19be6a4bc4110610dcd54b279b39224b7c87b57b5c54cd40a9840110",
+      "size_bytes": 268895
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:21+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000195.jpg",
+      "sha256": "sha256:dc7fbbd175c9c2eac01e72e8516af08b9ca5526e73b359440c9a1a8f77744587",
+      "size_bytes": 270852
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:21+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000210.jpg",
+      "sha256": "sha256:9ac7f710ab0d1b980d0725a0d77468c5a84e3525fac72eb34e607b114b3cd158",
+      "size_bytes": 272357
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:21+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000225.jpg",
+      "sha256": "sha256:4bad311b4d81a7a3993dd93d0bf0b849bddde07e6c6f5364f18af7c421d6a1e3",
+      "size_bytes": 274175
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:22+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000240.jpg",
+      "sha256": "sha256:81e2bb68da4b91b3e44c6918a5109ae3b394b8dcebfe8cdbd14c45c92b1e1b29",
+      "size_bytes": 266608
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:22+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000255.jpg",
+      "sha256": "sha256:a48b2528cf7bc821a9112141a86da3c2a6425d1c397046a7e8f822c09f7e723a",
+      "size_bytes": 258082
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:22+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000270.jpg",
+      "sha256": "sha256:9c4463c6626d013e3e71fd86958f6289a17030f024bc71d76883eac951719613",
+      "size_bytes": 259933
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:22+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000285.jpg",
+      "sha256": "sha256:4ef119a9a1654736ef474c50f8b82772cea8964deb87f3a240a6be3d5e551086",
+      "size_bytes": 260682
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:22+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000300.jpg",
+      "sha256": "sha256:bd073fe1474b953d672fa42d5d498c7329d30deb6d4ee372eaf5156abcfb5229",
+      "size_bytes": 256873
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:22+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000315.jpg",
+      "sha256": "sha256:3c19801c9a2b0c15b8d234479b6cb7a4dfdbaea8ae6d5f58992eeddf2b712560",
+      "size_bytes": 262774
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:23+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000330.jpg",
+      "sha256": "sha256:0e65a0fcb11cff33b24d6d10033d3251bbb179e1363cdf8c2120458d74489cfe",
+      "size_bytes": 262583
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:23+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000345.jpg",
+      "sha256": "sha256:17f5a94092dc17898e5ab75113a0dff97789342c14e3c6ab9afa854613d0d0d9",
+      "size_bytes": 264726
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:23+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000360.jpg",
+      "sha256": "sha256:a714725d441780e9fa6a652972c070bef7428c7123c76838dc15596e5a2c0e61",
+      "size_bytes": 264046
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:23+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000375.jpg",
+      "sha256": "sha256:f4c2932f77c6f845a04180e137a9ac50db9ce935cf7593fd18a6bfb232caefce",
+      "size_bytes": 265432
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:23+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000390.jpg",
+      "sha256": "sha256:a293aa562c38658c9a68c72b4faa7954cfab58b0d783400fb7c1ace75aa051f6",
+      "size_bytes": 262941
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:23+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000405.jpg",
+      "sha256": "sha256:5ec6d9a17b655ac8c9b5e1483011185882506f23fbb6dc63b41cb9d7c530919b",
+      "size_bytes": 264160
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:24+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000420.jpg",
+      "sha256": "sha256:21cfd785b2c85d67307976c47e5458b04004bd4604031cac26ad5a84d9ffbfb4",
+      "size_bytes": 264996
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:24+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000435.jpg",
+      "sha256": "sha256:2d88ea2d284c0d2b435c59888244c859425d41d826f32312c3750c736c6dbf92",
+      "size_bytes": 264965
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:24+00:00",
+      "path": "evidence\\chains\\original_001\\v1-20261205T023119Z-trained\\01-sampled-frames\\frame_000450.jpg",
+      "sha256": "sha256:bb7de8a9d5a81b04d3d80f79fa38fd8f60f8010cf7c22ccae4a433e514c1ad22",
+      "size_bytes": 265200
+    }
+  ],
+  "params": {
+    "image_format": "jpg",
+    "jpeg_quality": 95,
+    "n_frames": 31,
+    "sample_every": 15
+  },
+  "phase": "P1.1",
+  "recorded_at_utc": "2026-12-05T02:31:24+00:00",
+  "task": "1.1.2",
+  "title": "frame sampling",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

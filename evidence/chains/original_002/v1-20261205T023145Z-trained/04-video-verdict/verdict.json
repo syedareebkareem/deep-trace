@@ -1,0 +1,106 @@
+{
+  "verdict": "Likely Authentic",
+  "video_score": 0.000949,
+  "frame_scores": [
+    0.001634,
+    0.000268,
+    0.000187,
+    3.3e-05,
+    0.000113,
+    0.00033,
+    2.2e-05,
+    0.000241,
+    6.5e-05,
+    0.000226,
+    0.001952,
+    6.7e-05,
+    0.006247,
+    0.002272,
+    6.9e-05,
+    0.0013,
+    0.002169,
+    0.002755,
+    0.000469,
+    0.001109,
+    0.000344,
+    0.000862,
+    0.000397,
+    0.000673,
+    0.00041,
+    7e-06,
+    0.000123,
+    0.000208,
+    0.000122,
+    7.7e-05,
+    0.000655,
+    1e-05,
+    6.4e-05,
+    9.4e-05,
+    5.7e-05,
+    0.000122,
+    2.9e-05,
+    0.000628,
+    0.000365,
+    0.000135,
+    0.003234,
+    0.000915,
+    0.010493,
+    0.000351,
+    0.000212,
+    0.001265,
+    0.0012
+  ],
+  "suspicious_frames": [
+    {
+      "frame_index": 42,
+      "score": 0.010493412613868713,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 12,
+      "score": 0.006247301585972309,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 40,
+      "score": 0.003234247211366892,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 17,
+      "score": 0.0027553625404834747,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 13,
+      "score": 0.002271758858114481,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    }
+  ],
+  "method": "mean",
+  "thresholds": {
+    "low": 0.4,
+    "high": 0.7,
+    "provisional": true
+  },
+  "n_frames_scored": 47,
+  "n_frames_no_face": 0,
+  "warning": "",
+  "per_method": {
+    "mean": 0.000949,
+    "median": 0.00033,
+    "topk": 0.005,
+    "top_decile": 0.005
+  },
+  "video_path": "data\\testkit\\original_002.mp4"
+}

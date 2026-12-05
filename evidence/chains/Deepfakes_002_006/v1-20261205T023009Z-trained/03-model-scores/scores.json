@@ -1,0 +1,246 @@
+{
+  "video": "Deepfakes_002_006.mp4",
+  "model": "trained:deeptrace_xception_v1.pt",
+  "model_is_trained": true,
+  "warning": "",
+  "label_convention": "probs[1] == P(fake)",
+  "n_frames_scored": 47,
+  "frames_without_face": [],
+  "per_frame": [
+    {
+      "frame_file": "crop_0000.jpg",
+      "source_frame_index": 0,
+      "p_fake": 0.986446
+    },
+    {
+      "frame_file": "crop_0001.jpg",
+      "source_frame_index": 1,
+      "p_fake": 0.999491
+    },
+    {
+      "frame_file": "crop_0002.jpg",
+      "source_frame_index": 2,
+      "p_fake": 0.994142
+    },
+    {
+      "frame_file": "crop_0003.jpg",
+      "source_frame_index": 3,
+      "p_fake": 0.993807
+    },
+    {
+      "frame_file": "crop_0004.jpg",
+      "source_frame_index": 4,
+      "p_fake": 0.982255
+    },
+    {
+      "frame_file": "crop_0005.jpg",
+      "source_frame_index": 5,
+      "p_fake": 0.98552
+    },
+    {
+      "frame_file": "crop_0006.jpg",
+      "source_frame_index": 6,
+      "p_fake": 0.99701
+    },
+    {
+      "frame_file": "crop_0007.jpg",
+      "source_frame_index": 7,
+      "p_fake": 0.999849
+    },
+    {
+      "frame_file": "crop_0008.jpg",
+      "source_frame_index": 8,
+      "p_fake": 0.991216
+    },
+    {
+      "frame_file": "crop_0009.jpg",
+      "source_frame_index": 9,
+      "p_fake": 0.999516
+    },
+    {
+      "frame_file": "crop_0010.jpg",
+      "source_frame_index": 10,
+      "p_fake": 0.999709
+    },
+    {
+      "frame_file": "crop_0011.jpg",
+      "source_frame_index": 11,
+      "p_fake": 0.999792
+    },
+    {
+      "frame_file": "crop_0012.jpg",
+      "source_frame_index": 12,
+      "p_fake": 0.994805
+    },
+    {
+      "frame_file": "crop_0013.jpg",
+      "source_frame_index": 13,
+      "p_fake": 0.999892
+    },
+    {
+      "frame_file": "crop_0014.jpg",
+      "source_frame_index": 14,
+      "p_fake": 0.996022
+    },
+    {
+      "frame_file": "crop_0015.jpg",
+      "source_frame_index": 15,
+      "p_fake": 0.999398
+    },
+    {
+      "frame_file": "crop_0016.jpg",
+      "source_frame_index": 16,
+      "p_fake": 0.997133
+    },
+    {
+      "frame_file": "crop_0017.jpg",
+      "source_frame_index": 17,
+      "p_fake": 0.999109
+    },
+    {
+      "frame_file": "crop_0018.jpg",
+      "source_frame_index": 18,
+      "p_fake": 0.999645
+    },
+    {
+      "frame_file": "crop_0019.jpg",
+      "source_frame_index": 19,
+      "p_fake": 0.993683
+    },
+    {
+      "frame_file": "crop_0020.jpg",
+      "source_frame_index": 20,
+      "p_fake": 0.999829
+    },
+    {
+      "frame_file": "crop_0021.jpg",
+      "source_frame_index": 21,
+      "p_fake": 0.999467
+    },
+    {
+      "frame_file": "crop_0022.jpg",
+      "source_frame_index": 22,
+      "p_fake": 0.985613
+    },
+    {
+      "frame_file": "crop_0023.jpg",
+      "source_frame_index": 23,
+      "p_fake": 0.999706
+    },
+    {
+      "frame_file": "crop_0024.jpg",
+      "source_frame_index": 24,
+      "p_fake": 0.997349
+    },
+    {
+      "frame_file": "crop_0025.jpg",
+      "source_frame_index": 25,
+      "p_fake": 0.998536
+    },
+    {
+      "frame_file": "crop_0026.jpg",
+      "source_frame_index": 26,
+      "p_fake": 0.993253
+    },
+    {
+      "frame_file": "crop_0027.jpg",
+      "source_frame_index": 27,
+      "p_fake": 0.996893
+    },
+    {
+      "frame_file": "crop_0028.jpg",
+      "source_frame_index": 28,
+      "p_fake": 0.994959
+    },
+    {
+      "frame_file": "crop_0029.jpg",
+      "source_frame_index": 29,
+      "p_fake": 0.999339
+    },
+    {
+      "frame_file": "crop_0030.jpg",
+      "source_frame_index": 30,
+      "p_fake": 0.948668
+    },
+    {
+      "frame_file": "crop_0031.jpg",
+      "source_frame_index": 31,
+      "p_fake": 0.995691
+    },
+    {
+      "frame_file": "crop_0032.jpg",
+      "source_frame_index": 32,
+      "p_fake": 0.99982
+    },
+    {
+      "frame_file": "crop_0033.jpg",
+      "source_frame_index": 33,
+      "p_fake": 0.997192
+    },
+    {
+      "frame_file": "crop_0034.jpg",
+      "source_frame_index": 34,
+      "p_fake": 0.999152
+    },
+    {
+      "frame_file": "crop_0035.jpg",
+      "source_frame_index": 35,
+      "p_fake": 0.997218
+    },
+    {
+      "frame_file": "crop_0036.jpg",
+      "source_frame_index": 36,
+      "p_fake": 0.997081
+    },
+    {
+      "frame_file": "crop_0037.jpg",
+      "source_frame_index": 37,
+      "p_fake": 0.999858
+    },
+    {
+      "frame_file": "crop_0038.jpg",
+      "source_frame_index": 38,
+      "p_fake": 0.986275
+    },
+    {
+      "frame_file": "crop_0039.jpg",
+      "source_frame_index": 39,
+      "p_fake": 0.99916
+    },
+    {
+      "frame_file": "crop_0040.jpg",
+      "source_frame_index": 40,
+      "p_fake": 0.963784
+    },
+    {
+      "frame_file": "crop_0041.jpg",
+      "source_frame_index": 41,
+      "p_fake": 0.982336
+    },
+    {
+      "frame_file": "crop_0042.jpg",
+      "source_frame_index": 42,
+      "p_fake": 0.984647
+    },
+    {
+      "frame_file": "crop_0043.jpg",
+      "source_frame_index": 43,
+      "p_fake": 0.953615
+    },
+    {
+      "frame_file": "crop_0044.jpg",
+      "source_frame_index": 44,
+      "p_fake": 0.987248
+    },
+    {
+      "frame_file": "crop_0045.jpg",
+      "source_frame_index": 45,
+      "p_fake": 0.948184
+    },
+    {
+      "frame_file": "crop_0046.jpg",
+      "source_frame_index": 46,
+      "p_fake": 0.997546
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "verdict": "Likely Authentic",
+  "video_score": 0.000966,
+  "frame_scores": [
+    0.000505,
+    2e-06,
+    0.00281,
+    0.002359,
+    5.7e-05,
+    6.5e-05,
+    0.000202,
+    0.000387,
+    0.000349,
+    0.001473,
+    0.000189,
+    0.000316,
+    7e-06,
+    4.2e-05,
+    0.000344,
+    0.000541,
+    4.1e-05,
+    8.4e-05,
+    0.003202,
+    3.1e-05,
+    0.000129,
+    0.000813,
+    0.013418,
+    7.1e-05,
+    2.7e-05,
+    3e-06,
+    0.000137,
+    8.1e-05,
+    0.002096,
+    0.000176,
+    0.0
+  ],
+  "suspicious_frames": [
+    {
+      "frame_index": 22,
+      "score": 0.013418328016996384,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 18,
+      "score": 0.0032017023768275976,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 2,
+      "score": 0.002809677040204406,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    },
+    {
+      "frame_index": 3,
+      "score": 0.00235896953381598,
+      "above_threshold": false,
+      "in_top_decile": true,
+      "reason": "top 10% of this video's frames"
+    }
+  ],
+  "method": "mean",
+  "thresholds": {
+    "low": 0.4,
+    "high": 0.7,
+    "provisional": true
+  },
+  "n_frames_scored": 31,
+  "n_frames_no_face": 0,
+  "warning": "",
+  "per_method": {
+    "mean": 0.000966,
+    "median": 0.000176,
+    "topk": 0.004777,
+    "top_decile": 0.005447
+  },
+  "video_path": "data\\testkit\\original_001.mp4"
+}

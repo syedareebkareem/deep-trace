@@ -1,0 +1,323 @@
+{
+  "extra": {
+    "max": 0.0105,
+    "mean": 0.0009,
+    "min": 0.0
+  },
+  "git": {
+    "branch": "main",
+    "commit": "98a6952c6233d558d8ea2edd89bd9053bb0926ef",
+    "dirty": "yes",
+    "short": "98a6952c6233"
+  },
+  "inputs": [
+    {
+      "mtime_utc": "2026-12-05T02:31:53+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0000.jpg",
+      "sha256": "sha256:22033a65ba328e71f8342f0c0843ee7051cecd635f829d7dbf6050e8e331c15c",
+      "size_bytes": 20164
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:53+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0001.jpg",
+      "sha256": "sha256:cd8c937a5d5c8cb19e7222a447da46bc16c7a5d72d8c2dccf76792c20ca22d05",
+      "size_bytes": 20884
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:53+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0002.jpg",
+      "sha256": "sha256:70b21f404084a3060a94da6857090fdbe38b1463ec330bc8f827591073dbf387",
+      "size_bytes": 20660
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:53+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0003.jpg",
+      "sha256": "sha256:ef274768b5141420d7cd86cb412ab0f928621c96fa9953c7ba27b282ae17f5bc",
+      "size_bytes": 21040
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:53+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0004.jpg",
+      "sha256": "sha256:7faa1490a6441613269d191c0f3edeb052f2253774df0371c5cd39b60ecfc1c9",
+      "size_bytes": 20675
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:53+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0005.jpg",
+      "sha256": "sha256:98e5bc27d8cbeb877a8b7d8adf4a4501b425426b42544fc0b0cfe34c10d35d58",
+      "size_bytes": 19734
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0006.jpg",
+      "sha256": "sha256:7f224ebc9d652f53f064da996824a57ba159f420c318fa2d29080b8649b22469",
+      "size_bytes": 20472
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0007.jpg",
+      "sha256": "sha256:6aade7641e528c671a95e2347f8019b12cd8e9a385da499b109084c9aab7d2ef",
+      "size_bytes": 21299
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0008.jpg",
+      "sha256": "sha256:505e7b48f312518922478b10ef6fe13e26e507b9e55e23d03fb6494fceec11d8",
+      "size_bytes": 21035
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0009.jpg",
+      "sha256": "sha256:a7f5b4bcf9f03bfd1c082bd927ec64ac71669f9543a9ead527274cbc5f4a13eb",
+      "size_bytes": 20608
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0010.jpg",
+      "sha256": "sha256:f84c64ab6382a216ae6f3a927f5c0f6d482fced65568ac1bc6807ba2c4dd6ede",
+      "size_bytes": 21176
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0011.jpg",
+      "sha256": "sha256:e0a549fdcf0c1abce9b56c2686b51726330218f404c84fe447b8c3a609bc8440",
+      "size_bytes": 21172
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0012.jpg",
+      "sha256": "sha256:52ead608cfaabe3dd04f2f4a0f9f4598e5b44d0fa173e4cb4076b1c372cb2ca3",
+      "size_bytes": 20500
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0013.jpg",
+      "sha256": "sha256:452824597711c548ffad91fa0e229c86e7cfa512e54d156a8666477688a373d0",
+      "size_bytes": 19966
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0014.jpg",
+      "sha256": "sha256:6f60b6099cc02b9fdbd54a4f770a15e43f57bc61de30c2cc9a469634bd4d2aa2",
+      "size_bytes": 20579
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:54+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0015.jpg",
+      "sha256": "sha256:c72758f024f629fe13f26d23cca04a974d84495c9e793389a697bf0578535d72",
+      "size_bytes": 20203
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0016.jpg",
+      "sha256": "sha256:508aa91bb4dc6ba2dff87b6f985eb586fb46763f53637c0ab61bbeca829e9bc8",
+      "size_bytes": 20287
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0017.jpg",
+      "sha256": "sha256:af2b6bcb1514f9d992028bb1e6d8b0c3097797529277cacecf9708dbea3d7b35",
+      "size_bytes": 20196
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0018.jpg",
+      "sha256": "sha256:fafa2a7eb5ffe71c895f82c11612a50ea98bd9231da5dc26277a517efce88518",
+      "size_bytes": 20771
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0019.jpg",
+      "sha256": "sha256:611116db360dacfe939d4004a9ce2f7874089b0393d32a1e99c9725c2438f1ea",
+      "size_bytes": 20603
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0020.jpg",
+      "sha256": "sha256:52d33fbd9267282c941386537a1a2963d91e037f7a8e27f24865d6cf115e88ec",
+      "size_bytes": 20593
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0021.jpg",
+      "sha256": "sha256:1e29558aecb7fd4a6d180af57b7f87fac7c2873682f8efe5be5c470c3d894374",
+      "size_bytes": 19718
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0022.jpg",
+      "sha256": "sha256:293ef7b85be7a82c1f1653ca9e2849f874ce1ea51a509c265d7de6a8c4aff130",
+      "size_bytes": 20133
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0023.jpg",
+      "sha256": "sha256:5f6ed37a472d3cda4f6e0d0b9bf876c39e616acaf8958a671866323fcfc99e3c",
+      "size_bytes": 19954
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0024.jpg",
+      "sha256": "sha256:f1981d33875803e3bebf11971d293832be4ebf84fe93c5d082bcc4557df3af7d",
+      "size_bytes": 20374
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:55+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0025.jpg",
+      "sha256": "sha256:07b703b4981479e2827f3508a2c398e2e022c1f1829cfd15d93f9defe98b4db1",
+      "size_bytes": 20681
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0026.jpg",
+      "sha256": "sha256:de34ad6b9d94c109d95bdcc099677fb0061b601439f3a8ee474463cbc7013e37",
+      "size_bytes": 20044
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0027.jpg",
+      "sha256": "sha256:5f1897aca946c4041220b227979bacb10ca71760610d64a6c1bee78b48ce46c9",
+      "size_bytes": 19890
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0028.jpg",
+      "sha256": "sha256:7428271255a1c9edd81329f0919f0471132c229dab7bb0f79bc4fb1a319c51c4",
+      "size_bytes": 19822
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0029.jpg",
+      "sha256": "sha256:f3b75b4ef753968e17afb1e61318e62a79ccdc77e8fdcf27a245f56432bb9c8d",
+      "size_bytes": 20342
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0030.jpg",
+      "sha256": "sha256:67618af2363623461de022f6c4bb54002334f615fea71121ef25e6c35a4031d9",
+      "size_bytes": 19743
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0031.jpg",
+      "sha256": "sha256:70525571ca8de3acd309117e5100e9499d57d285d0b49d5c5c45c3697f0b7925",
+      "size_bytes": 20381
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0032.jpg",
+      "sha256": "sha256:5279e785dc828a20253efcaf8ea8f9c797a11c4190f6a2cfb2ad1d3ab47f03d8",
+      "size_bytes": 20574
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0033.jpg",
+      "sha256": "sha256:2052bce4de0632e182ff444fd07981763a4291be54277539d7bfeae6e604996a",
+      "size_bytes": 20596
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0034.jpg",
+      "sha256": "sha256:15651e517f82eba29d8de3e62c2139c748e8b280393900137c28913a12a0ac2c",
+      "size_bytes": 20564
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:56+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0035.jpg",
+      "sha256": "sha256:a6c2438461f1b05960888727f573316821909b73c8a7538b77d06cec341ec950",
+      "size_bytes": 20809
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0036.jpg",
+      "sha256": "sha256:2f4dcafff22b413c608b4dd2af0232262e7139d7e0c126b541f64b1c31c6956c",
+      "size_bytes": 20548
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0037.jpg",
+      "sha256": "sha256:1bc645cf946da61e7997ab5beef90efe6bd71f2ef065d89baa526d564a3dd75b",
+      "size_bytes": 19567
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0038.jpg",
+      "sha256": "sha256:80d740e62d639b47474cacb0dcd729f554339056e9932b403d2a55986d012713",
+      "size_bytes": 19701
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0039.jpg",
+      "sha256": "sha256:3fe659e27b3c7e0b717fbf1bb373547be769f79ac74debaa58ec58cc1528f886",
+      "size_bytes": 20112
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0040.jpg",
+      "sha256": "sha256:4bd7f592151572c074b28d67c75d66a9551db169d274a2c00e958f4de29191de",
+      "size_bytes": 19829
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0041.jpg",
+      "sha256": "sha256:8537fc452d14c0c7940df86fd24d11b5de207dcbe0c537fc00b21aa744aa98a1",
+      "size_bytes": 20001
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0042.jpg",
+      "sha256": "sha256:d81b0b3d359b7fcde617ee88e4dc5616f9e2b0669c202e56017eed3706fa8e8e",
+      "size_bytes": 20888
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0043.jpg",
+      "sha256": "sha256:a4dfde98916cc004a8a47974af65326f6dc2fb312fbb84a1640ef41abd4d0e9a",
+      "size_bytes": 20553
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0044.jpg",
+      "sha256": "sha256:4b13bdb599ab21570e80b24b2fc69bfe94e9180ecac02d2fc17417e6da2339e3",
+      "size_bytes": 20195
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0045.jpg",
+      "sha256": "sha256:9aafc82628540ea0bdc841525bb0586e64cb6bbd8a15cf01ad4c7cc7406a7303",
+      "size_bytes": 20587
+    },
+    {
+      "mtime_utc": "2026-12-05T02:31:57+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\02-face-crops\\crop_0046.jpg",
+      "sha256": "sha256:1fbac68462031a4203296e705a038202f0c5d089bf4a4d725801bbc0bffeffe6",
+      "size_bytes": 20352
+    }
+  ],
+  "note": "Scores produced by a DeepTrace-trained checkpoint.",
+  "outputs": [
+    {
+      "mtime_utc": "2026-12-05T02:32:22+00:00",
+      "path": "evidence\\chains\\original_002\\v1-20261205T023145Z-trained\\03-model-scores\\scores.json",
+      "sha256": "sha256:e8c12ed38fd0e80dfc4162fbbf479417b1d17eb3f1d2d8219c67639f6f274a17",
+      "size_bytes": 5487
+    }
+  ],
+  "params": {
+    "is_trained": true,
+    "model": "trained:deeptrace_xception_v1.pt",
+    "n": 47
+  },
+  "phase": "P1.3",
+  "recorded_at_utc": "2026-12-05T02:32:22+00:00",
+  "task": "1.3.1",
+  "title": "per-frame P(fake)",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  }
+}

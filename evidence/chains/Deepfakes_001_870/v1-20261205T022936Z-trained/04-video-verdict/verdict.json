@@ -1,0 +1,272 @@
+{
+  "verdict": "Manipulated",
+  "video_score": 0.999389,
+  "frame_scores": [
+    0.999213,
+    1.0,
+    0.99997,
+    0.999931,
+    0.999981,
+    0.99987,
+    0.999964,
+    0.999995,
+    0.99977,
+    0.999998,
+    0.998034,
+    0.986429,
+    0.999988,
+    0.999818,
+    0.999997,
+    0.999998,
+    1.0,
+    0.999861,
+    0.999806,
+    0.999997,
+    0.999962,
+    0.999586,
+    0.999942,
+    0.999665,
+    0.999997,
+    0.999713,
+    0.999707,
+    0.999976,
+    1.0,
+    0.999966,
+    0.999913
+  ],
+  "suspicious_frames": [
+    {
+      "frame_index": 1,
+      "score": 0.9999998807907104,
+      "above_threshold": true,
+      "in_top_decile": true,
+      "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames"
+    },
+    {
+      "frame_index": 16,
+      "score": 0.9999997615814209,
+      "above_threshold": true,
+      "in_top_decile": true,
+      "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames"
+    },
+    {
+      "frame_index": 28,
+      "score": 0.9999995231628418,
+      "above_threshold": true,
+      "in_top_decile": true,
+      "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames"
+    },
+    {
+      "frame_index": 9,
+      "score": 0.9999979734420776,
+      "above_threshold": true,
+      "in_top_decile": true,
+      "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames"
+    },
+    {
+      "frame_index": 15,
+      "score": 0.9999977350234985,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 24,
+      "score": 0.9999973773956299,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 14,
+      "score": 0.9999972581863403,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 19,
+      "score": 0.9999972581863403,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 7,
+      "score": 0.9999947547912598,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 12,
+      "score": 0.9999880790710449,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 4,
+      "score": 0.999981164932251,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 27,
+      "score": 0.9999762773513794,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 2,
+      "score": 0.9999697208404541,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 29,
+      "score": 0.9999661445617676,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 6,
+      "score": 0.9999637603759766,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 20,
+      "score": 0.9999620914459229,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 22,
+      "score": 0.9999418258666992,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 3,
+      "score": 0.9999306201934814,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 30,
+      "score": 0.9999125003814697,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 5,
+      "score": 0.9998699426651001,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 17,
+      "score": 0.9998607635498047,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 13,
+      "score": 0.9998176693916321,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 18,
+      "score": 0.9998064637184143,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 8,
+      "score": 0.9997698664665222,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 25,
+      "score": 0.9997134804725647,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 26,
+      "score": 0.9997065663337708,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 23,
+      "score": 0.999665379524231,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 21,
+      "score": 0.9995858073234558,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 1.000 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 0,
+      "score": 0.9992133378982544,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 0.999 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 10,
+      "score": 0.9980339407920837,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 0.998 >= high threshold 0.70"
+    },
+    {
+      "frame_index": 11,
+      "score": 0.9864292144775391,
+      "above_threshold": true,
+      "in_top_decile": false,
+      "reason": "score 0.986 >= high threshold 0.70"
+    }
+  ],
+  "method": "mean",
+  "thresholds": {
+    "low": 0.4,
+    "high": 0.7,
+    "provisional": true
+  },
+  "n_frames_scored": 31,
+  "n_frames_no_face": 0,
+  "warning": "",
+  "per_method": {
+    "mean": 0.999389,
+    "median": 0.999962,
+    "topk": 0.999999,
+    "top_decile": 0.999999
+  },
+  "video_path": "data\\testkit\\Deepfakes_001_870.mp4"
+}

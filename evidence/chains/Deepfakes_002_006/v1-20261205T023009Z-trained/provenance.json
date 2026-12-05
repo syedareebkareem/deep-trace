@@ -1,0 +1,455 @@
+{
+  "git": {
+    "branch": "main",
+    "commit": "98a6952c6233d558d8ea2edd89bd9053bb0926ef",
+    "dirty": "yes",
+    "short": "98a6952c6233"
+  },
+  "model_is_trained": true,
+  "model_label": "trained:deeptrace_xception_v1.pt",
+  "recorded_at_utc": "2026-12-05T02:31:00+00:00",
+  "result": {
+    "frame_scores": [
+      0.986446,
+      0.999491,
+      0.994142,
+      0.993807,
+      0.982255,
+      0.98552,
+      0.99701,
+      0.999849,
+      0.991216,
+      0.999516,
+      0.999709,
+      0.999792,
+      0.994805,
+      0.999892,
+      0.996022,
+      0.999398,
+      0.997133,
+      0.999109,
+      0.999645,
+      0.993683,
+      0.999829,
+      0.999467,
+      0.985613,
+      0.999706,
+      0.997349,
+      0.998536,
+      0.993253,
+      0.996893,
+      0.994959,
+      0.999339,
+      0.948668,
+      0.995691,
+      0.99982,
+      0.997192,
+      0.999152,
+      0.997218,
+      0.997081,
+      0.999858,
+      0.986275,
+      0.99916,
+      0.963784,
+      0.982336,
+      0.984647,
+      0.953615,
+      0.987248,
+      0.948184,
+      0.997546
+    ],
+    "method": "mean",
+    "n_frames_no_face": 0,
+    "n_frames_scored": 47,
+    "per_method": {
+      "mean": 0.99172,
+      "median": 0.997081,
+      "top_decile": 0.99985,
+      "topk": 0.99985
+    },
+    "suspicious_frames": [
+      {
+        "above_threshold": true,
+        "frame_index": 13,
+        "in_top_decile": true,
+        "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames",
+        "score": 0.9998923540115356
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 37,
+        "in_top_decile": true,
+        "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames",
+        "score": 0.9998576641082764
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 7,
+        "in_top_decile": true,
+        "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames",
+        "score": 0.9998488426208496
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 20,
+        "in_top_decile": true,
+        "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames",
+        "score": 0.9998294115066528
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 32,
+        "in_top_decile": true,
+        "reason": "score 1.000 >= high threshold 0.70; top 10% of this video's frames",
+        "score": 0.9998196959495544
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 11,
+        "in_top_decile": false,
+        "reason": "score 1.000 >= high threshold 0.70",
+        "score": 0.9997915625572205
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 10,
+        "in_top_decile": false,
+        "reason": "score 1.000 >= high threshold 0.70",
+        "score": 0.9997085928916931
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 23,
+        "in_top_decile": false,
+        "reason": "score 1.000 >= high threshold 0.70",
+        "score": 0.9997062087059021
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 18,
+        "in_top_decile": false,
+        "reason": "score 1.000 >= high threshold 0.70",
+        "score": 0.9996446371078491
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 9,
+        "in_top_decile": false,
+        "reason": "score 1.000 >= high threshold 0.70",
+        "score": 0.9995162487030029
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 1,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9994912147521973
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 21,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9994669556617737
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 15,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9993982315063477
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 29,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9993392825126648
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 39,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9991604089736938
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 34,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9991519451141357
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 17,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9991094470024109
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 25,
+        "in_top_decile": false,
+        "reason": "score 0.999 >= high threshold 0.70",
+        "score": 0.9985363483428955
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 46,
+        "in_top_decile": false,
+        "reason": "score 0.998 >= high threshold 0.70",
+        "score": 0.9975462555885315
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 24,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.9973485469818115
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 35,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.997218132019043
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 33,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.9971923232078552
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 16,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.9971331357955933
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 36,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.997081458568573
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 6,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.9970101118087769
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 27,
+        "in_top_decile": false,
+        "reason": "score 0.997 >= high threshold 0.70",
+        "score": 0.9968926906585693
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 14,
+        "in_top_decile": false,
+        "reason": "score 0.996 >= high threshold 0.70",
+        "score": 0.9960224032402039
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 31,
+        "in_top_decile": false,
+        "reason": "score 0.996 >= high threshold 0.70",
+        "score": 0.9956913590431213
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 28,
+        "in_top_decile": false,
+        "reason": "score 0.995 >= high threshold 0.70",
+        "score": 0.9949593544006348
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 12,
+        "in_top_decile": false,
+        "reason": "score 0.995 >= high threshold 0.70",
+        "score": 0.9948049187660217
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 2,
+        "in_top_decile": false,
+        "reason": "score 0.994 >= high threshold 0.70",
+        "score": 0.9941422343254089
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 3,
+        "in_top_decile": false,
+        "reason": "score 0.994 >= high threshold 0.70",
+        "score": 0.9938073754310608
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 19,
+        "in_top_decile": false,
+        "reason": "score 0.994 >= high threshold 0.70",
+        "score": 0.9936825037002563
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 26,
+        "in_top_decile": false,
+        "reason": "score 0.993 >= high threshold 0.70",
+        "score": 0.9932525753974915
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 8,
+        "in_top_decile": false,
+        "reason": "score 0.991 >= high threshold 0.70",
+        "score": 0.9912161827087402
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 44,
+        "in_top_decile": false,
+        "reason": "score 0.987 >= high threshold 0.70",
+        "score": 0.9872482419013977
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 0,
+        "in_top_decile": false,
+        "reason": "score 0.986 >= high threshold 0.70",
+        "score": 0.9864460229873657
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 38,
+        "in_top_decile": false,
+        "reason": "score 0.986 >= high threshold 0.70",
+        "score": 0.986274778842926
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 22,
+        "in_top_decile": false,
+        "reason": "score 0.986 >= high threshold 0.70",
+        "score": 0.9856125116348267
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 5,
+        "in_top_decile": false,
+        "reason": "score 0.986 >= high threshold 0.70",
+        "score": 0.9855198264122009
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 42,
+        "in_top_decile": false,
+        "reason": "score 0.985 >= high threshold 0.70",
+        "score": 0.9846473932266235
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 41,
+        "in_top_decile": false,
+        "reason": "score 0.982 >= high threshold 0.70",
+        "score": 0.9823363423347473
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 4,
+        "in_top_decile": false,
+        "reason": "score 0.982 >= high threshold 0.70",
+        "score": 0.982254683971405
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 40,
+        "in_top_decile": false,
+        "reason": "score 0.964 >= high threshold 0.70",
+        "score": 0.9637836217880249
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 43,
+        "in_top_decile": false,
+        "reason": "score 0.954 >= high threshold 0.70",
+        "score": 0.9536154270172119
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 30,
+        "in_top_decile": false,
+        "reason": "score 0.949 >= high threshold 0.70",
+        "score": 0.9486675262451172
+      },
+      {
+        "above_threshold": true,
+        "frame_index": 45,
+        "in_top_decile": false,
+        "reason": "score 0.948 >= high threshold 0.70",
+        "score": 0.9481835961341858
+      }
+    ],
+    "thresholds": {
+      "high": 0.7,
+      "low": 0.4,
+      "provisional": true
+    },
+    "verdict": "Manipulated",
+    "video_path": "data\\testkit\\Deepfakes_002_006.mp4",
+    "video_score": 0.99172,
+    "warning": ""
+  },
+  "stages": [
+    {
+      "note": "source video preserved untouched",
+      "phase": "P1.0",
+      "recorded_at_utc": "2026-12-05T02:30:09+00:00",
+      "stage": "00-original-video"
+    },
+    {
+      "note": "every Nth frame written as JPEG",
+      "phase": "P1.1",
+      "recorded_at_utc": "2026-12-05T02:30:21+00:00",
+      "stage": "01-sampled-frames"
+    },
+    {
+      "note": "YuNet detects face, 1.3x margin, 299x299",
+      "phase": "P1.2",
+      "recorded_at_utc": "2026-12-05T02:30:34+00:00",
+      "stage": "02-face-crops"
+    },
+    {
+      "note": "one P(fake) per face crop",
+      "phase": "P1.3",
+      "recorded_at_utc": "2026-12-05T02:30:59+00:00",
+      "stage": "03-model-scores"
+    },
+    {
+      "note": "aggregate frame scores -> three-tier verdict",
+      "phase": "P1.4",
+      "recorded_at_utc": "2026-12-05T02:31:00+00:00",
+      "stage": "04-video-verdict"
+    }
+  ],
+  "stem": "Deepfakes_002_006",
+  "tools": {
+    "cv2": "5.1.0",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.14.10",
+    "timm": "1.0.31",
+    "torch": "2.15.0+cpu"
+  },
+  "version_dir": "v1-20261205T023009Z-trained",
+  "video": "Deepfakes_002_006.mp4",
+  "warning": ""
+}
