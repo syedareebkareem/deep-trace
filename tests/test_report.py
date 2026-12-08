@@ -51,7 +51,7 @@ def make_result(n_frames: int = 30, n_flagged: int = 14,
             "score": scores[idx],
             "above_threshold": scores[idx] >= 0.7,
             "in_top_decile": True,
-            "reason": (f"score {scores[idx]:.3f} >= high threshold 0.70; "
+            "reason": (f"score {scores[idx]:.4f} >= high threshold 0.70; "
                        f"top 10% of this video's frames"),
         })
     suspicious.sort(key=lambda f: f["score"], reverse=True)
@@ -128,7 +128,7 @@ class TestContents:
         """The spec says top-10; 14 were flagged. Cap must hold.
 
         pypdf renders each table row on one line:
-            "1 29 0.8000 score 0.800 >= high threshold ..."
+            "1 29 0.8000 score 0.8000 >= high threshold ..."
         so a row is '<n> <frame> <score>' at the start of a line.
         """
         text = all_text(reader)
@@ -143,6 +143,49 @@ class TestContents:
 
     def test_thresholds_marked_provisional(self, reader):
         assert "provisional" in all_text(reader)
+
+
+# --------------------------------------------------------------------------- #
+# the aggregation-agreement table (report detail a reviewer can act on)
+# --------------------------------------------------------------------------- #
+class TestMethodAgreement:
+    @staticmethod
+    def _with_methods() -> dict:
+        r = make_result(n_frames=30, n_flagged=4)
+        r["per_method"] = {"mean": 0.4995, "median": 0.4500,
+                           "topk": 0.7200, "top_decile": 0.7900}
+        r["method"] = "mean"
+        return r
+
+    def test_section_is_printed_with_all_four_rules(self, tmp_path):
+        out = build_report(self._with_methods(), META, tmp_path / "m.pdf")
+        text = all_text(PdfReader(str(out)))
+        assert "Agreement between aggregation methods" in text
+        for name in ("mean", "median", "topk", "top_decile"):
+            assert name in text, f"{name} rule missing from the report"
+        # the rule that produced the verdict is called out, not hidden
+        assert "used for this verdict" in text
+
+    def test_the_span_between_rules_is_stated(self, tmp_path):
+        """0.7900 - 0.4500 = 0.3400 — a reviewer should see the spread."""
+        out = build_report(self._with_methods(), META, tmp_path / "s.pdf")
+        text = all_text(PdfReader(str(out)))
+        assert "0.3400" in text
+        assert "read the verdict more cautiously" in text
+
+    def test_section_is_omitted_not_faked_when_data_is_absent(self, tmp_path):
+        """An older stored result has no per_method — skip the section.
+
+        Fabricating four empty rows would be inventing evidence, which is
+        the one thing this report must never do.
+        """
+        out = build_report(make_result(), META, tmp_path / "none.pdf")
+        text = all_text(PdfReader(str(out)))
+        assert "Agreement between aggregation methods" not in text
+        assert "used for this verdict" not in text
+        # everything else still renders
+        assert "Inconclusive" in text
+        assert "Top 10 suspicious frames" in text
 
 
 # --------------------------------------------------------------------------- #
@@ -171,6 +214,85 @@ class TestHonesty:
         for banned in ("guarantees", "guaranteed", "100% accurate",
                        "definitively proves"):
             assert banned not in text, f"report claims '{banned}'"
+
+
+# --------------------------------------------------------------------------- #
+# paper and screen must say the SAME thing
+# --------------------------------------------------------------------------- #
+class TestVerdictLabelMatchesTheUi:
+    """Three files each state how a verdict is worded; they must agree.
+
+      * backend/report.py  VERDICT_LABELS      -> what the PDF prints
+      * frontend/src/components/ResultPage.jsx VERDICT_STYLE -> the UI
+      * frontend/e2e/smoke.spec.js VERDICT_LABELS -> Playwright's assertion
+
+    They are three copies of one fact. The API value "Manipulated" is
+    deliberately shown as "Likely Manipulated" — an uncalibrated 0.70
+    threshold does not prove manipulation — but the report used to print
+    the raw value, so the screen and the paper on the same desk read
+    differently. Drift between these copies has already bitten once: the
+    Playwright verdict assertion only passed while the model returned
+    "Inconclusive" for everything, because it matched the API value
+    rather than the rendered label. Pinning all three here makes that
+    class of bug a test failure instead of a surprise.
+    """
+
+    JSX = ROOT / "frontend" / "src" / "components" / "ResultPage.jsx"
+    SPEC = ROOT / "frontend" / "e2e" / "smoke.spec.js"
+
+    @staticmethod
+    def _ui_labels() -> dict[str, str]:
+        """Parse VERDICT_STYLE out of the React component."""
+        import re
+
+        text = TestVerdictLabelMatchesTheUi.JSX.read_text(encoding="utf-8")
+        pairs = re.findall(
+            r'"([^"]+)"\s*:\s*\{[^}]*?\blabel:\s*"([^"]+)"', text)
+        assert pairs, "could not parse VERDICT_STYLE from ResultPage.jsx"
+        return dict(pairs)
+
+    @staticmethod
+    def _playwright_labels() -> list[str]:
+        """Parse VERDICT_LABELS out of the Playwright spec."""
+        import re
+
+        text = TestVerdictLabelMatchesTheUi.SPEC.read_text(encoding="utf-8")
+        m = re.search(r"VERDICT_LABELS\s*=\s*\[([^\]]*)\]", text)
+        assert m, "smoke.spec.js no longer defines VERDICT_LABELS"
+        return re.findall(r'"([^"]+)"', m.group(1))
+
+    def test_ui_and_report_word_it_identically(self):
+        from backend.report import VERDICT_LABELS
+
+        assert self._ui_labels() == VERDICT_LABELS, (
+            "ResultPage.jsx and report.py disagree about what a verdict "
+            "is called — the screen and the PDF would say different words")
+
+    def test_playwright_asserts_the_labels_actually_rendered(self):
+        from backend.report import VERDICT_LABELS
+
+        assert set(self._playwright_labels()) == set(VERDICT_LABELS.values()), (
+            "smoke.spec.js VERDICT_LABELS does not match the strings the "
+            "UI renders — the e2e verdict assertion would pass or fail "
+            "for the wrong reason")
+
+    def test_every_real_verdict_constant_is_covered(self):
+        """No verdict value may fall through to a bare, unhedged word."""
+        from backend.pipeline.aggregate import (
+            VERDICT_INCONCLUSIVE,
+            VERDICT_LIKELY_AUTHENTIC,
+            VERDICT_MANIPULATED,
+        )
+        from backend.report import VERDICT_COLORS, VERDICT_LABELS
+
+        real = {VERDICT_LIKELY_AUTHENTIC, VERDICT_INCONCLUSIVE,
+                VERDICT_MANIPULATED}
+        assert set(VERDICT_LABELS) == real
+        assert set(VERDICT_COLORS) == real
+        # and the UI must know all of them too
+        assert set(self._ui_labels()) == real
+        for value, label in VERDICT_LABELS.items():
+            assert label, f"verdict {value!r} has an empty display label"
 
 
 # --------------------------------------------------------------------------- #
@@ -218,11 +340,20 @@ class TestVisualEvidence:
         the whole plot and hid the lines and their labels completely —
         so the report showed a verdict while hiding the thresholds it
         was based on. No test caught it; eyeballing the PDF did
-        (evidence/phases/P1.7/ui-download-sample.pdf).
+        (evidence/phases/P1.7/pdf-review/).
 
         This pins the fix at pixel level: with every score above the
         high threshold, the row the high threshold sits on must contain
         white pixels (the dashes/label plate drawn on top of the bar).
+
+        COUNTING RULE — inside BAR INTERIORS ONLY, not the whole row.
+        Two things would otherwise let this pass against the buggy code:
+          * the margins outside the plot are always white (the original
+            bug in this test), and
+          * the chart now leaves a gap between bars so frames stay
+            individually visible — those gaps are white background too.
+        So the scan is restricted to the x-range each bar actually
+        covers, where only a line drawn ON TOP can be white.
         """
         from io import BytesIO
 
@@ -238,28 +369,87 @@ class TestVisualEvidence:
         assert buf is not None, "chart must be produced"
         img = Image.open(BytesIO(buf.getvalue())).convert("RGB")
 
-        # IMPORTANT: count only INSIDE the plot area (pad_l .. W-pad_r).
-        # The margins outside it are always white, so including them made
-        # this assertion pass even against the buggy code — a test that
-        # cannot fail tests nothing.
-        pad_l, w_minus_pad_r = 56, 1000 - 16
-        xs = range(pad_l, w_minus_pad_r)
+        # mirror the chart's own geometry (see _score_chart): the test
+        # must not silently keep testing yesterday's layout
+        n = 30
+        pad_l, pad_r, W = 56, 16, 1000
+        plot_w = W - pad_l - pad_r
+        bar_w = max(1, plot_w // n)
+        gap = min(max(1, bar_w // 4), max(0, bar_w - 1))
+        interior = []
+        for i in range(n):
+            x0 = pad_l + i * bar_w
+            if x0 >= W - pad_r:
+                break
+            interior.extend(range(x0, min(x0 + bar_w - gap, W - pad_r)))
+        assert interior, "no bar interiors to inspect"
+        # sanity: the gaps really are excluded (otherwise this test is
+        # back to counting background white and cannot fail)
+        assert len(interior) < plot_w
 
         # y of the high threshold: pad_t=34, plot_h = 320-34-44 = 242
         y_high = 34 + 242 - int(0.7 * 242)
-        white_high = sum(1 for x in xs if img.getpixel((x, y_high)) == (255, 255, 255))
-        # dashed line: ~6 of every 12 px are white, across ~928 px
-        assert white_high > 50, (
-            f"high-threshold row has only {white_high} white px inside the "
-            "plot — the line is hidden behind the bars (drawn before them "
+        white_high = sum(1 for x in interior
+                         if img.getpixel((x, y_high)) == (255, 255, 255))
+        # dashed line: ~6 of every 12 px are white, across the plot
+        assert white_high > 30, (
+            f"high-threshold row has only {white_high} white px INSIDE the "
+            "bars — the line is hidden behind them (drawn before them "
             "again?)"
         )
 
         y_low = 34 + 242 - int(0.4 * 242)
-        white_low = sum(1 for x in xs if img.getpixel((x, y_low)) == (255, 255, 255))
-        assert white_low > 50, (
-            f"low-threshold row has only {white_low} white px inside the "
-            "plot — hidden behind the bars"
+        white_low = sum(1 for x in interior
+                        if img.getpixel((x, y_low)) == (255, 255, 255))
+        assert white_low > 30, (
+            f"low-threshold row has only {white_low} white px INSIDE the "
+            "bars — hidden behind them"
+        )
+
+    def test_every_scored_frame_gets_its_own_bar(self):
+        """The chart must not merge frames into one solid block.
+
+        With gap=1 the 27 bars of a near-1.0 video fused into a single
+        red rectangle: you could not see that there were 27 frames, and
+        the 0.5/1.0 gridlines drawn underneath vanished behind the red.
+        Found by zooming into the rendered page
+        (evidence/phases/P1.7/pdf-review/zoom-chart.png).
+
+        Between two adjacent bars, at a row inside the bars, there must
+        be background — i.e. the frames are separately drawn.
+        """
+        from io import BytesIO
+
+        from PIL import Image
+
+        from backend.report import _score_chart
+
+        n = 27
+        result = make_result(n_frames=n, n_flagged=0)
+        result["frame_scores"] = [0.98] * n
+        result["thresholds"] = {"low": 0.4, "high": 0.7, "provisional": True}
+
+        img = Image.open(BytesIO(_score_chart(result).getvalue())).convert("RGB")
+
+        pad_l, pad_r, W = 56, 16, 1000
+        plot_w = W - pad_l - pad_r
+        bar_w = max(1, plot_w // n)
+        gap = min(max(1, bar_w // 4), max(0, bar_w - 1))
+        assert gap >= 1, "bars must be separated by at least one pixel"
+
+        # a row well inside the bars, below the threshold lines
+        y = 34 + 242 - int(0.9 * 242)
+        gaps_seen = 0
+        for i in range(n - 1):
+            x_gap = pad_l + (i + 1) * bar_w - 1     # last px of the gap
+            if x_gap >= W - pad_r:
+                break
+            if img.getpixel((x_gap, y)) != (255, 255, 255):
+                continue
+            gaps_seen += 1
+        assert gaps_seen >= n - 2, (
+            f"only {gaps_seen}/{n - 1} bar boundaries are separated — "
+            "the chart is drawing a solid block, not one bar per frame"
         )
 
 

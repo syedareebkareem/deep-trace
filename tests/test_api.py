@@ -431,6 +431,78 @@ class TestContractDocMatchesReality:
 
 
 # --------------------------------------------------------------------------- #
+# /results has TWO builders: AnalysisResult.to_dict() while the job is in
+# memory, and _result_from_row() from SQLite after a restart. The doc
+# contract test only checks the FIRST against the doc, so the second could
+# (and did) return a shorter payload with no test noticing.
+# --------------------------------------------------------------------------- #
+class TestDbFallbackMatchesTheContract:
+    SCORES = [0.1, 0.6, 0.9, 0.35]
+
+    @staticmethod
+    def _row(scores) -> dict:
+        return {
+            "id": "a1b2c3d4e5f60718",
+            "filename": "clip.mp4",
+            "video_path": "data/scans/a1b2c3d4e5f60718/video.mp4",
+            "verdict": "Inconclusive",
+            "video_score": 0.4875,
+            "method": "mean",
+            "warning": "",
+            "n_frames_scored": len(scores),
+            "n_frames_no_face": 0,
+            "_frame_scores": [
+                {"frame_index": i, "score": s, "flagged": 0, "reason": ""}
+                for i, s in enumerate(scores)
+            ],
+        }
+
+    def test_rebuilt_payload_has_every_contract_key(self):
+        from backend.api.app import _result_from_row
+        from backend.pipeline.aggregate import analyze_scores
+
+        rebuilt = _result_from_row(self._row(self.SCORES))
+        real = analyze_scores(self.SCORES).to_dict()
+
+        assert set(rebuilt) == set(real), (
+            "the restarted-server /results payload is missing "
+            f"{sorted(set(real) - set(rebuilt))} or has extra "
+            f"{sorted(set(rebuilt) - set(real))} compared with "
+            "AnalysisResult.to_dict() — a client would see a different "
+            "shape depending on whether the server had been restarted")
+
+    def test_per_method_is_recomputed_not_silently_dropped(self):
+        from backend.api.app import _result_from_row
+        from backend.pipeline.aggregate import analyze_scores
+
+        rebuilt = _result_from_row(self._row(self.SCORES))
+        real = analyze_scores(self.SCORES).to_dict()
+
+        assert rebuilt["per_method"], "per_method came back empty"
+        assert set(rebuilt["per_method"]) == set(real["per_method"])
+        for name, value in real["per_method"].items():
+            assert rebuilt["per_method"][name] == pytest.approx(value, abs=1e-5), (
+                f"recomputed {name} disagrees with the value the original "
+                "analysis produced"
+            )
+
+    def test_video_path_survives_the_rebuild(self):
+        from backend.api.app import _result_from_row
+
+        rebuilt = _result_from_row(self._row(self.SCORES))
+        assert rebuilt["video_path"] == "data/scans/a1b2c3d4e5f60718/video.mp4"
+
+    def test_empty_scores_do_not_crash_the_rebuild(self):
+        from backend.api.app import _result_from_row
+
+        row = self._row([])
+        row["n_frames_scored"] = 0
+        rebuilt = _result_from_row(row)
+        assert rebuilt["frame_scores"] == []
+        assert rebuilt["per_method"] == {}      # nothing to aggregate
+
+
+# --------------------------------------------------------------------------- #
 # Gate P1.5 needs a full analysis triggerable with NO frontend. The gate is
 # demonstrated by running the real server against a real testkit video and
 # polling to a terminal state - here as an automated proof that the wiring

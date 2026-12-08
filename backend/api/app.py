@@ -126,7 +126,13 @@ def _result_from_row(row: dict) -> dict:
     up there. Frame scores come back as a plain list (index = position),
     and suspicious frames carry the `reason` saved at analysis time.
     """
-    from backend.pipeline.aggregate import Thresholds
+    from backend.pipeline.aggregate import (
+        Thresholds,
+        aggregate_mean,
+        aggregate_median,
+        aggregate_top_decile,
+        aggregate_topk,
+    )
 
     frames = row.get("_frame_scores") or []
     scores = [f["score"] for f in frames]
@@ -147,6 +153,27 @@ def _result_from_row(row: dict) -> dict:
             entry["score"] >= thresholds.high
             or entry["score"] <= thresholds.low
         )
+
+    # `per_method` and `video_path` were MISSING from this fallback, so
+    # /results quietly returned a SHORTER payload after a server restart
+    # than it did before one — two keys the contract (docs/api.md) and
+    # AnalysisResult.to_dict() both promise. Nothing caught it because the
+    # contract test compares the doc against to_dict(), never against this
+    # hand-built reconstruction.
+    #
+    # per_method is not stored in SQLite, but it is a pure function of the
+    # frame scores, so it is recomputed from the same numbers rather than
+    # dropped. Scores come back ORDER BY frame_index (db.get_frame_scores),
+    # which is the order the original aggregation saw.
+    per_method: dict[str, float] = {}
+    if scores:
+        per_method = {
+            "mean": aggregate_mean(scores),
+            "median": aggregate_median(scores),
+            "topk": aggregate_topk(scores),
+            "top_decile": aggregate_top_decile(scores),
+        }
+
     return {
         "verdict": row["verdict"],
         "video_score": row["video_score"],
@@ -157,6 +184,8 @@ def _result_from_row(row: dict) -> dict:
         "n_frames_scored": row["n_frames_scored"],
         "n_frames_no_face": row["n_frames_no_face"],
         "warning": row["warning"] or "",
+        "per_method": per_method,
+        "video_path": row.get("video_path", ""),
     }
 
 

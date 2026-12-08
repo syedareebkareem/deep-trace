@@ -237,7 +237,12 @@ def suspicious_frames(
             continue
         reasons = []
         if above:
-            reasons.append(f"score {s:.3f} >= high threshold {th.high:.2f}")
+            # .4f, NOT .3f: every other surface prints scores to 4
+            # decimals (the UI's frame list, the PDF's P(fake) column), so
+            # 3 decimals made a row contradict itself — "Frame #14 0.9999"
+            # sat above a reason reading "score 1.000". A forensic report
+            # must not appear to disagree with itself.
+            reasons.append(f"score {s:.4f} >= high threshold {th.high:.2f}")
         if in_decile:
             reasons.append(f"top {decile_fraction:.0%} of this video's frames")
         flagged.append({

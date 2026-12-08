@@ -147,14 +147,14 @@ curl http://localhost:8000/api/scans/a1b2c3d4e5f60718/results
       "score": 0.81,
       "above_threshold": true,
       "in_top_decile": true,
-      "reason": "score 0.810 >= high threshold 0.70; top 10% of this video's frames"
+      "reason": "score 0.8100 >= high threshold 0.70; top 10% of this video's frames"
     },
     {
       "frame_index": 2,
       "score": 0.72,
       "above_threshold": true,
       "in_top_decile": true,
-      "reason": "score 0.720 >= high threshold 0.70; top 10% of this video's frames"
+      "reason": "score 0.7200 >= high threshold 0.70; top 10% of this video's frames"
     }
   ],
   "method": "mean",

@@ -58,6 +58,26 @@ VERDICT_COLORS = {
     "Manipulated": colors.HexColor("#991b1b"),        # red-800
 }
 
+# Display labels — the words a HUMAN reads.
+#
+# The API's verdict values are the contract (aggregate.py), but the UI
+# deliberately softens one of them: ResultPage.jsx renders "Manipulated"
+# as "Likely Manipulated", because the raw word overstates what an
+# uncalibrated threshold proves. The report used to print the raw value,
+# so a reviewer holding the paper saw "VERDICT: Manipulated" while the
+# screen beside it said "Likely Manipulated" — paper and screen
+# disagreeing, exactly what the colour comment above promises not to
+# happen.
+#
+# These two maps are pinned to each other by
+# tests/test_report.py::TestVerdictLabelMatchesTheUi, which parses
+# ResultPage.jsx, so they cannot drift apart.
+VERDICT_LABELS = {
+    "Likely Authentic": "Likely Authentic",
+    "Inconclusive": "Inconclusive",
+    "Manipulated": "Likely Manipulated",
+}
+
 DISCLAIMER = (
     "DeepTrace performs VISUAL analysis only (face crops and frame "
     "artefacts). It does not examine audio or audio/visual synchronisation. "
@@ -186,9 +206,16 @@ def _score_chart(result: dict[str, Any]) -> BytesIO | None:
         d.text((8, y - 6), f"{v:.1f}", fill="#475569")
 
     # bars, one per sampled frame, coloured by zone
+    #
+    # THE GAP MATTERS. With gap=1 (or 0) and every score near 1.0 the bars
+    # merged into one solid rectangle: the reader could not see that the
+    # chart was 27 separate frames, and the 0.5/1.0 gridlines drawn
+    # underneath disappeared behind the red. Sizing the gap as a quarter
+    # of the bar keeps frames individually countable and lets the
+    # gridlines show through, without making a sparse chart look empty.
     n = len(scores)
-    gap = 1 if n <= 120 else 0
     bar_w = max(1, plot_w // n)
+    gap = min(max(1, bar_w // 4), max(0, bar_w - 1))
     for i, s in enumerate(scores):
         x0 = pad_l + i * bar_w
         if x0 >= W - pad_r:
@@ -247,6 +274,70 @@ def _score_chart(result: dict[str, Any]) -> BytesIO | None:
     return buf
 
 
+def _footer(scan_id: str):
+    """Page furniture: a rule, the scan id, and the page number.
+
+    WHY: this report is meant to be printed, stapled and handed to a
+    supervisor. Once it is on paper, page 2 of 3 no longer knows which
+    scan it belongs to — so the scan id and the page number travel on
+    EVERY page, not just the first.
+    """
+
+    def draw(canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setStrokeColor(colors.HexColor("#e2e8f0"))
+        canvas.setLineWidth(0.5)
+        canvas.line(18 * mm, 12 * mm, A4[0] - 18 * mm, 12 * mm)
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor("#64748b"))
+        canvas.drawString(18 * mm, 8 * mm, f"DeepTrace V1 · scan {scan_id}")
+        canvas.drawRightString(A4[0] - 18 * mm, 8 * mm,
+                               f"page {canvas.getPageNumber()}")
+        canvas.restoreState()
+
+    return draw
+
+
+def _method_rows(result: dict[str, Any]) -> list[list[str]] | None:
+    """Agreement table: how the four aggregation rules scored this video.
+
+    WHY IT IS IN THE REPORT
+        `per_method` is computed by every analysis and returned by the
+        API, but the PDF never showed it — so the paper gave one number
+        and no way to see how much the answer depended on the rule that
+        produced it. For a forensic document that is the interesting
+        part: if mean says 0.99 and median says 0.55, the verdict is
+        hanging on a handful of extreme frames, and a reviewer should
+        know that before signing anything.
+
+    Returns None when the payload has no per_method (older stored
+    results) — the section is skipped rather than faked.
+    """
+    per = result.get("per_method") or {}
+    if not per:
+        return None
+    chosen = str(result.get("method", "mean"))
+    order = [k for k in ("mean", "median", "topk", "top_decile") if k in per]
+    order += [k for k in sorted(per) if k not in order]
+
+    rows = [["Aggregation", "P(fake)", "Role"]]
+    for k in order:
+        rows.append([
+            k,
+            f"{float(per[k]):.4f}",
+            "used for this verdict" if k == chosen else "comparison",
+        ])
+    return rows
+
+
+def _method_spread(result: dict[str, Any]) -> float | None:
+    per = result.get("per_method") or {}
+    if len(per) < 2:
+        return None
+    vals = [float(v) for v in per.values()]
+    return max(vals) - min(vals)
+
+
 def build_report(result: dict[str, Any], meta: dict[str, Any],
                  out_path: str | Path) -> Path:
     """Write a one-or-more-page PDF and return its path.
@@ -285,7 +376,10 @@ def build_report(result: dict[str, Any], meta: dict[str, Any],
         textColor=verdict_color,
     )
     score_text = f"{score:.4f}" if isinstance(score, (int, float)) else "—"
-    story.append(Paragraph(f"VERDICT: {verdict}", verdict_style))
+    # the SAME words the UI renders (see VERDICT_LABELS), never the raw
+    # API value — a reader must not have to reconcile two phrasings
+    story.append(Paragraph(
+        f"VERDICT: {VERDICT_LABELS.get(verdict, verdict)}", verdict_style))
     story.append(Paragraph(f"Video score P(fake) = {score_text}", s["body"]))
     story.append(Spacer(1, 3 * mm))
 
@@ -321,6 +415,43 @@ def build_report(result: dict[str, Any], meta: dict[str, Any],
             s["disclaim"]))
         story.append(Spacer(1, 2 * mm))
 
+    # ---- how much the verdict depends on the rule chosen --------------- #
+    method_rows = _method_rows(result)
+    if method_rows is not None:
+        story.append(Paragraph("Agreement between aggregation methods",
+                               s["h2"]))
+        methods = Table(method_rows,
+                        colWidths=[45 * mm, 35 * mm, 90 * mm],
+                        repeatRows=1)
+        methods.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f172a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+             [colors.white, colors.HexColor("#f8fafc")]),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#e2e8f0")),
+        ]))
+        story.append(methods)
+        story.append(Spacer(1, 2 * mm))
+
+        spread = _method_spread(result)
+        chosen = str(result.get("method", "mean"))
+        lead = (f"The verdict uses the <b>{chosen}</b> rule. ")
+        if spread is not None:
+            lead += (f"The four rules span <b>{spread:.4f}</b> on this "
+                     "video. ")
+        story.append(Paragraph(
+            lead +
+            "They answer slightly different questions, so a wide span "
+            "means the video score depends on which rule you pick — read "
+            "the verdict more cautiously when they disagree.",
+            s["disclaim"]))
+        story.append(Spacer(1, 2 * mm))
+
     # ---- top suspicious frames ----------------------------------------- #
     story.append(Paragraph(
         f"Top {TOP_FRAMES} suspicious frames", s["h2"]))
@@ -350,5 +481,6 @@ def build_report(result: dict[str, Any], meta: dict[str, Any],
         "analysis and does not by itself certify any video.",
         s["disclaim"]))
 
-    doc.build(story)
+    doc.build(story, onFirstPage=_footer(str(meta.get("scan_id", "—"))),
+              onLaterPages=_footer(str(meta.get("scan_id", "—"))))
     return out_path

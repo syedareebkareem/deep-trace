@@ -271,6 +271,29 @@ class TestSuspiciousFrames:
         f = suspicious_frames(s)[0]
         assert "threshold" in f["reason"] or "decile" in f["reason"]
 
+    def test_reason_quotes_the_score_to_the_same_precision(self):
+        """The reason must never contradict the score beside it.
+
+        Every other surface prints 4 decimals — the UI's frame list and
+        the PDF's P(fake) column both use .toFixed(4). The reason used
+        3, so a row read "Frame #14 0.9999" directly above a reason
+        saying "score 1.000": a forensic document appearing to disagree
+        with itself. Found by eyeballing the result page and the PDF
+        (evidence/phases/P1.7/ui-shots/04-result-full.png).
+        """
+        import re
+
+        s = [0.1] * 9 + [0.9999]
+        f = suspicious_frames(s)[0]
+        m = re.search(r"score ([0-9.]+) >=", f["reason"])
+        assert m, f"reason quotes no score: {f['reason']!r}"
+        # parsed back from the STRING, so a 3-decimal "1.000" fails here
+        # even though the float field itself is correct
+        assert float(m.group(1)) == pytest.approx(f["score"], abs=5e-5), (
+            f"reason says {m.group(1)} but the score is {f['score']:.4f} "
+            "— the two disagree"
+        )
+
     def test_sorted_highest_first(self):
         s = [0.6, 0.9, 0.75, 0.2]
         flagged = suspicious_frames(s)

@@ -6,10 +6,12 @@ opencv-python>=4.9      # video decode, frame I/O, YuNet face detection (P1.2)
 numpy>=1.26             # arrays — images are arrays, primer §3
 pytest>=8.0             # unit tests (T5: pytest green)
 
-# --- P1.5 backend ---
-# fastapi>=0.110        # (uncomment in P1.5) HTTP API
-# uvicorn[standard]>=0.29
-# python-multipart>=0.0.9   # file uploads
+# --- P1.5 backend (shipped; these were still commented out after P1.7,
+#     so a fresh clone could not `pip install -r requirements.txt` and
+#     run the API — found while re-verifying V1) ---
+fastapi>=0.165          # HTTP API (backend/api/app.py)
+uvicorn>=0.55           # ASGI server that runs it
+python-multipart>=0.0.34   # multipart file uploads (POST /api/scans)
 
 # --- P1.3 model inference ---
 # Local CPU install (smaller, no CUDA):  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
@@ -20,7 +22,8 @@ kaggle>=1.7             # CLI for Kaggle GPU training (P2.1)
 six>=1.17               # kaggle CLI dependency
 
 # --- P1.7 reports ---
-# reportlab>=4.1        # (uncomment in P1.7) PDF generation
+reportlab>=5.1          # PDF generation (backend/report.py)
+pypdf>=7.2              # reading the PDF back in tests (T2 assertions)
 
 # --- V2/V3 training (Colab/Kaggle only, not local) ---
 # torchmetrics
