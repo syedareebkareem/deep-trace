@@ -159,6 +159,36 @@ test.describe("P1.7 history + report", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
+  test("backing out of history never strands the user on a dead spinner", async ({ page }) => {
+    // Regression: App.jsx rendered ProgressView whenever `scan` was set,
+    // ignoring scan.status. Upload -> result -> History clears `result`
+    // but kept `scan`; "← New analysis" cleared `showHistory` but kept
+    // `scan`; so the app re-entered ProgressView for an ALREADY DONE
+    // scan. Stage read "complete", the spinner never resolved, and
+    // ProgressView has no buttons — a page with no way out and no
+    // console error to explain it. Found by eyeballing the running app.
+    const errors = trackErrors(page);
+
+    await page.goto("/");
+    await page.setInputFiles('input[type="file"]', VIDEO);
+    await expect(page.getByText("VIDEO SCORE")).toBeVisible({ timeout: 90_000 });
+
+    // to History, then straight back out via "New analysis"
+    await page.getByRole("button", { name: "History", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Analysis history" })).toBeVisible();
+    await page.getByRole("button", { name: /New analysis/ }).click();
+
+    // must land on a usable upload view: drop zone present, no spinner
+    await expect(page.getByText(/Drag a video here/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[class*="animate-spin"]')).toHaveCount(0);
+
+    // and it must actually be usable: run another analysis end to end
+    await page.setInputFiles('input[type="file"]', VIDEO);
+    await expect(page.getByText("VIDEO SCORE")).toBeVisible({ timeout: 90_000 });
+
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
   test("upload page links to an empty-or-populated history and back", async ({ page }) => {
     const errors = trackErrors(page);
 

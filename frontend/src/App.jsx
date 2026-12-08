@@ -145,13 +145,25 @@ export default function App() {
     return (
       <HistoryView
         onOpen={openFromHistory}
-        onBack={() => { setShowHistory(false); setError(""); }}
+        // "← New analysis" must clear the WHOLE previous run, not just
+        // the history flag. It used to leave `scan` set, and because the
+        // branch below only checked `scan && !error`, backing out of
+        // history after a finished upload re-rendered ProgressView for an
+        // ALREADY DONE scan — a spinner that never resolved and, since
+        // ProgressView has no buttons, a page with no way out. Caught by
+        // eyeballing the running app; no test covered this path.
+        onBack={reset}
         openError={error}
       />
     );
   }
 
-  if (scan && !error) {
+  // `busy` is true only while an analysis is actually in flight. The old
+  // condition (`scan && !error`) also matched a TERMINAL scan whose
+  // result had been cleared, which is precisely the stuck-spinner case
+  // above — so gate on the in-flight flag rather than on "we have ever
+  // seen a scan".
+  if (scan && !error && busy) {
     // queued OR running: the poller above keeps `scan` fresh
     return <ProgressView scan={scan} fileName={file?.name || scan?.filename || ""} />;
   }

@@ -210,6 +210,58 @@ class TestVisualEvidence:
             out = build_report(result, META, tmp_path / f"c{fill}.pdf")
             assert PdfReader(str(out)).pages
 
+    def test_thresholds_are_drawn_over_the_bars(self):
+        """Plan T2's image must actually communicate the thresholds.
+
+        The chart originally drew its 0.40/0.70 threshold lines BEFORE
+        the bars. A video scoring near 1.0 then painted solid bars over
+        the whole plot and hid the lines and their labels completely —
+        so the report showed a verdict while hiding the thresholds it
+        was based on. No test caught it; eyeballing the PDF did
+        (evidence/phases/P1.7/ui-download-sample.pdf).
+
+        This pins the fix at pixel level: with every score above the
+        high threshold, the row the high threshold sits on must contain
+        white pixels (the dashes/label plate drawn on top of the bar).
+        """
+        from io import BytesIO
+
+        from PIL import Image
+
+        from backend.report import _score_chart
+
+        result = make_result(n_frames=30, n_flagged=0)
+        result["frame_scores"] = [0.98] * 30      # every bar is tall + red
+        result["thresholds"] = {"low": 0.4, "high": 0.7, "provisional": True}
+
+        buf = _score_chart(result)
+        assert buf is not None, "chart must be produced"
+        img = Image.open(BytesIO(buf.getvalue())).convert("RGB")
+
+        # IMPORTANT: count only INSIDE the plot area (pad_l .. W-pad_r).
+        # The margins outside it are always white, so including them made
+        # this assertion pass even against the buggy code — a test that
+        # cannot fail tests nothing.
+        pad_l, w_minus_pad_r = 56, 1000 - 16
+        xs = range(pad_l, w_minus_pad_r)
+
+        # y of the high threshold: pad_t=34, plot_h = 320-34-44 = 242
+        y_high = 34 + 242 - int(0.7 * 242)
+        white_high = sum(1 for x in xs if img.getpixel((x, y_high)) == (255, 255, 255))
+        # dashed line: ~6 of every 12 px are white, across ~928 px
+        assert white_high > 50, (
+            f"high-threshold row has only {white_high} white px inside the "
+            "plot — the line is hidden behind the bars (drawn before them "
+            "again?)"
+        )
+
+        y_low = 34 + 242 - int(0.4 * 242)
+        white_low = sum(1 for x in xs if img.getpixel((x, y_low)) == (255, 255, 255))
+        assert white_low > 50, (
+            f"low-threshold row has only {white_low} white px inside the "
+            "plot — hidden behind the bars"
+        )
+
 
 # --------------------------------------------------------------------------- #
 # edge cases

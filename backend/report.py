@@ -185,15 +185,6 @@ def _score_chart(result: dict[str, Any]) -> BytesIO | None:
         d.line([(pad_l, y), (W - pad_r, y)], fill="#e2e8f0", width=1)
         d.text((8, y - 6), f"{v:.1f}", fill="#475569")
 
-    # threshold lines: the same provisional 0.40 / 0.70 the verdict uses
-    for v, colour, label in ((low, "#166534", f"low {low:.2f}"),
-                             (high, "#991b1b", f"high {high:.2f}")):
-        y = y_of(v)
-        for x in range(pad_l, W - pad_r, 12):     # dashed
-            d.line([(x, y), (min(x + 6, W - pad_r), y)], fill=colour,
-                   width=2)
-        d.text((W - pad_r - 64, y - 14), label, fill=colour)
-
     # bars, one per sampled frame, coloured by zone
     n = len(scores)
     gap = 1 if n <= 120 else 0
@@ -206,6 +197,31 @@ def _score_chart(result: dict[str, Any]) -> BytesIO | None:
                   else "#166534" if s <= low else "#92400e")
         d.rectangle([x0, y_of(s), min(x0 + bar_w - gap, W - pad_r),
                      y_of(0.0)], fill=colour)
+
+    # Threshold lines: the same provisional 0.40 / 0.70 the verdict uses.
+    #
+    # DRAWN AFTER THE BARS, ON PURPOSE. When these were drawn first, a
+    # video whose scores sit near 1.0 painted solid bars across the whole
+    # plot and hid both the lines and their labels — the reader could not
+    # see the very thresholds the verdict was based on. Found by eyeballing
+    # the generated PDF (evidence/phases/P1.7/ui-download-sample.pdf),
+    # not by a test: no assertion looked at the pixels.
+    #
+    # Each line gets a dark base (visible on the white background) with
+    # white dashes over it (visible on a dark bar), so one or the other
+    # always shows. Labels sit on a white plate so dark red/green text
+    # stays readable on top of a dark red bar.
+    for v, colour, label in ((low, "#166534", f"low {low:.2f}"),
+                             (high, "#991b1b", f"high {high:.2f}")):
+        y = y_of(v)
+        d.line([(pad_l, y), (W - pad_r, y)], fill=colour, width=2)
+        for x in range(pad_l, W - pad_r, 12):     # white dashes on top
+            d.line([(x, y), (min(x + 6, W - pad_r), y)],
+                   fill="white", width=2)
+        tw = d.textlength(label)
+        tx, ty = W - pad_r - tw, y - 15
+        d.rectangle([tx - 4, ty - 3, W - pad_r + 2, ty + 11], fill="white")
+        d.text((tx, ty), label, fill=colour)
 
     # frame axis label + title (ASCII only: PIL's default font is 1-bit)
     d.line([(pad_l, y_of(0.0)), (W - pad_r, y_of(0.0))],
