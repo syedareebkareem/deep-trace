@@ -18,7 +18,7 @@
 | # | Requirement | State | Evidence |
 |---|---|---|---|
 | 1 | Upload → analysis → verdict → history → PDF, working on both machines | ☑ on A's laptop · ☐ on H's laptop | End-to-end wiring test `tests/test_api.py::TestEndToEndWiring`; live timing run `evidence/phases/P1.7/t6-upload-to-pdf.md` (46.91 s, real server, real pipeline). **Hamna's machine not yet walked** — needs her to run steps 1–2 of `docs/testing/e2e-manual.md` on her laptop. |
-| 2 | Full test suite green (unit + API + e2e) | ☑ | `pytest` green — count in §3. Playwright 5/5 (`cd frontend && npx playwright test`). |
+| 2 | Full test suite green (unit + API + e2e) | ☑ | `pytest` green — count in §3 (**568**). Playwright **6/6** (`cd frontend && npx.cmd playwright test`). |
 | 3 | Both members can walk the entire pipeline end-to-end unaided | ☐ **open** | Reviewer 1 walked it (under delegation). **Reviewer 2 — Areeb or Hamna — must do this themselves; it cannot be signed by the AI.** Script: `docs/testing/e2e-manual.md`, ~5 min, no terminal after setup. |
 | 4 | Demo recorded / supervisor demo scheduled | ☐ **open** | Nothing recorded yet. Human action. |
 | 5 | `docs/testing/v1-acceptance.md` signed off by both members | ☑ created · ☐ both signatures | This file. Reviewer 1 signed (§4); Reviewer 2 open. |
@@ -33,7 +33,7 @@ signature are human-only by nature. Everything machine-checkable is green.
 | # | Test | State | Where it is proved |
 |---|---|---|---|
 | T1 | 10 scans → all 10 in history after full process restart | ☑ | `tests/test_api.py::TestTenScansSurviveRestart::test_ten_scans_all_present_after_restart` — 10 scans to `done`, app rebuilt (fresh `JobStore`, same DB), all 10 present, newest-first, all re-openable. |
-| T2 | PDF opens in 2 viewers, contains verdict text, **≥ 1 image**, no blank pages | ☑ | `tests/test_report.py::TestVisualEvidence` (4 tests) — pypdf parses and reads the verdict back (reader #1, and the same parser Chrome/Adobe use); ≥1 embedded image XObject (the frame-score chart); no page without text or an image. Opens in a second viewer: **by hand, on this machine — Chrome renders it.** |
+| T2 | PDF opens in 2 viewers, contains verdict text, **≥ 1 image**, no blank pages | ☑ | `tests/test_report.py::TestVisualEvidence` (6 tests) — pypdf parses and reads the verdict back (reader #1, and the same parser Chrome/Adobe use); ≥1 embedded image XObject (the frame-score chart); no page without text or an image. Opens in a second viewer: **by hand, on this machine — Chrome renders it.** Every page also rendered to PNG and reviewed: `evidence/phases/P1.7/visual-review.md`. |
 | T3 | Two scans with the same filename don't overwrite each other | ☑ | `tests/test_db.py` (line ~198) — ids are 16 hex chars, one work directory per id, so the filename is never the key. |
 | T4 | Deleting a scan removes DB row **and** its files (no orphans) | ☑ | `tests/test_api.py::TestDeleteScan` (6 tests) — row + directory both gone; `frame_scores` cascade; 409 while queued/running; 404 unknown; 404 on double delete; works after restart when only the DB row remains. |
 | T5 | Full regression: `pytest` + e2e smoke all green | ☑ | See §3. |
@@ -49,8 +49,8 @@ the current `sample_every=15` — logged for V2, not hidden.
 
 | Suite | Count | Result |
 |---|---|---|
-| `pytest tests/` | **555** | ☑ green (264.47 s, 2026-12-05) |
-| Playwright `frontend/e2e` | 5 | ☑ green |
+| `pytest tests/` | **568** | ☑ green (225.02 s, 2026-12-08) |
+| Playwright `frontend/e2e` | **6** | ☑ green (1.2 min, 2026-12-08) |
 
 Reproduce:
 
@@ -59,8 +59,9 @@ Reproduce:
 cd frontend; npx.cmd playwright test
 ```
 
-Growth over the project: 177 tests at P1.6 gate → 543 after the trained
-checkpoint landed → **555** at V1 close. The +12 breaks down exactly:
+Growth over the project: 177 tests at the P1.6 gate → 543 after the
+trained checkpoint landed → **555** at V1 close → **568** after the
+visual/PDF re-verification on 2026-12-08. The steps break down exactly:
 
 - **+11** C6 — `TestDeleteScan` (6) + `TestTenScansSurviveRestart` (1) +
   `TestVisualEvidence` (4)
@@ -68,6 +69,14 @@ checkpoint landed → **555** at V1 close. The +12 breaks down exactly:
   test parametrizes over every file in `data/testkit/`, so building the
   T6 fixture added a case by itself (it passes: the 30 s clip decodes and
   samples like any other)
+- **+1** `test_thresholds_are_drawn_over_the_bars` — the PDF chart drew
+  its threshold lines *before* the bars and a full-height bar hid them
+- **+12** the visual re-verification pass, every one proven to fail
+  against the code it guards (7 in `test_report`, 4 in `test_api`, 1 in
+  `test_aggregate`) — see `evidence/phases/P1.7/visual-review.md`
+
+Playwright went **5 → 6** with
+`backing out of history never strands the user on a dead spinner`.
 
 Verified by collecting test IDs at `2b0a3bb` in a throwaway worktree and
 diffing against HEAD — no test was lost, none silently skipped.
@@ -78,7 +87,7 @@ diffing against HEAD — no test was lost, none silently skipped.
 
 | | Name | Date | Result |
 |---|---|---|---|
-| Reviewer 1 | **AI assistant, acting under explicit user delegation** ("leave human gates, you act as human" — user instruction, 2026-12-04; "you have all my consent" for V1 close, 2026-12-05) | 2026-12-05 | ☑ **pass** — T1–T6 all have linked evidence; suite green; GUI walked in a real browser (Playwright 5/5). Scope of this signature: *machine-checkable items only*. |
+| Reviewer 1 | **AI assistant, acting under explicit user delegation** ("leave human gates, you act as human" — user instruction, 2026-12-04; "you have all my consent" for V1 close, 2026-12-05) | 2026-12-05 · **re-verified 2026-12-08** | ☑ **pass** — T1–T6 all have linked evidence; suite green; GUI walked in a real browser (Playwright 5/5, now 6/6). Re-verified 2026-12-08 over the whole surface: **568 pytest + 6 Playwright green**, all seven screens and both PDF pages reviewed, **7 defects found and fixed**, each pinned by a test proven to fail against the code it guards (`evidence/phases/P1.7/visual-review.md`, commits `0bfda31` and `80fd57a`). Scope of this signature: *machine-checkable items only*. |
 | Reviewer 2 | *(real human — Areeb or Hamna)* | — | ☐ pass / ☐ fail — note: |
 
 **What Reviewer 1 did and did not sign.**
